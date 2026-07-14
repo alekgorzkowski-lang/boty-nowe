@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator & Weryfikator Licencji - Boty AnA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #060814;
+            --bg-card: rgba(13, 17, 39, 0.7);
+            --border-accent: #0070f3;
+            --border-glow: rgba(0, 112, 243, 0.4);
+            --border-glow-strong: rgba(0, 223, 216, 0.6);
+            --text-primary: #ffffff;
+            --text-secondary: #8a99ad;
+            --text-accent: #00dfd8;
+            --btn-blue-start: #0070f3;
+            --btn-blue-end: #00dfd8;
+            --status-success: #00e676;
+            --status-error: #ff1744;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: radial-gradient(circle at center, #0f173d 0%, #030511 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+            background: var(--bg-card);
+            border: 2px solid var(--border-accent);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 40px var(--border-glow);
+            backdrop-filter: blur(12px);
+            animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .title {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #ffffff 0%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(0, 112, 243, 0.3);
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+            transition: all 0.3s;
+        }
+
+        .section:hover {
+            border-color: rgba(0, 112, 243, 0.3);
+            box-shadow: 0 0 15px rgba(0, 112, 243, 0.1);
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-accent);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px;
+            background: #090c1e;
+            border: 2px solid rgba(0, 112, 243, 0.2);
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 15px;
+            border-radius: 10px;
+            transition: all 0.3s;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--border-accent);
+            box-shadow: 0 0 15px var(--border-glow);
+            transform: scale(1.01);
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--btn-blue-start) 0%, var(--btn-blue-end) 100%);
+            border: none;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            border-radius: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 112, 243, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 112, 243, 0.5), 0 0 15px var(--border-glow-strong);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result-box {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 14px;
+            display: none;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-box.success {
+            background: rgba(0, 230, 118, 0.1);
+            border: 2px solid var(--status-success);
+            color: var(--status-success);
+            text-shadow: 0 0 10px rgba(0, 230, 118, 0.2);
+        }
+
+        .result-box.error {
+            background: rgba(255, 23, 68, 0.1);
+            border: 2px solid var(--status-error);
+            color: var(--status-error);
+            text-shadow: 0 0 10px rgba(255, 23, 68, 0.2);
+        }
+
+        .pattern-info {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-top: 10px;
+        }
+
+        .pattern-info code {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #ff9800;
+        }
+
+        .copy-btn {
+            background: transparent;
+            border: 1px solid var(--border-accent);
+            color: var(--text-accent);
+            box-shadow: none;
+            margin-top: 10px;
+        }
+
+        .copy-btn:hover {
+            background: rgba(0, 112, 243, 0.1);
+            box-shadow: 0 0 10px var(--border-glow);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1 class="title">GENERATOR LICENCJI</h1>
+            <p class="subtitle">Boty AnA - System Zabezpieczeń</p>
+        </div>
+
+        <!-- GENERATOR -->
+        <div class="section">
+            <div class="section-title">🔑 Wygeneruj nowy klucz</div>
+            <button onclick="generateKey()">⚡ GENERUJ LICENCJĘ</button>
+            <div class="input-group" style="margin-top: 15px;">
+                <input type="text" id="generated-key-input" placeholder="Kliknij przycisk powyżej..." readonly>
+            </div>
+            <button class="copy-btn" id="copy-btn" onclick="copyToClipboard()" style="display: none;">📋 KOPIUJ DO SCHOWKA</button>
+        </div>
+
+        <!-- WERYFIKATOR -->
+        <div class="section">
+            <div class="section-title">🔍 Sprawdź klucz</div>
+            <div class="input-group">
+                <input type="text" id="verify-key-input" placeholder="Wklej klucz licencyjny do weryfikacji...">
+            </div>
+            <button onclick="verifyKey()" style="background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%); box-shadow: 0 4px 15px rgba(108, 92, 231, 0.3);">✓ ZWERYFIKUJ POPRAWNOŚĆ</button>
+            
+            <div id="verify-result" class="result-box"></div>
+        </div>
+
+        <div class="pattern-info">
+            <strong>Format klucza:</strong> <code>Boty-SZCZUR=cyfra,znakspecjalny,cyfra,litera,cyfra-cyfra,litera-cyfra,literaDuza,cyfra,cyfra,cyfra-litera-znakspecjalny,cyfra,znakspecjalny,liczba</code>
+        </div>
+    </div>
+
+    <script>
+        const digits = '0123456789';
+        const specialChars = '!@#$%^&*()_+=-{}[]|:;<>?,./~';
+        const letters = 'abcdefghijklmnopqrstuvwxyz';
+        const uppercaseLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+        const rand = (str) => str[Math.floor(Math.random() * str.length)];
+        const randNum = () => Math.floor(Math.random() * 900) + 10; // np. 12 do 909
+
+        function generateKey() {
+            const cyfra1 = rand(digits);
+            const znak1 = rand(specialChars);
+            const cyfra2 = rand(digits);
+            const litera1 = rand(letters);
+            const cyfra3 = rand(digits);
+            
+            const cyfra4 = rand(digits);
+            const litera2 = rand(letters);
+            
+            const cyfra5 = rand(digits);
+            const literaDuza1 = rand(uppercaseLetters);
+            const cyfra6 = rand(digits);
+            const cyfra7 = rand(digits);
+            const cyfra8 = rand(digits);
+            
+            const litera3 = rand(letters);
+            
+            const znak2 = rand(specialChars);
+            const cyfra9 = rand(digits);
+            const znak3 = rand(specialChars);
+            const liczba1 = randNum();
+
+            const key = `Boty-SZCZUR=${cyfra1}${znak1}${cyfra2}${litera1}${cyfra3}-${cyfra4}${litera2}-${cyfra5}${literaDuza1}${cyfra6}${cyfra7}${cyfra8}-${litera3}-${znak2}${cyfra9}${znak3}${liczba1}`;
+            
+            document.getElementById('generated-key-input').value = key;
+            document.getElementById('copy-btn').style.display = 'block';
+            document.getElementById('copy-btn').textContent = '📋 KOPIUJ DO SCHOWKA';
+        }
+
+        function copyToClipboard() {
+            const input = document.getElementById('generated-key-input');
+            input.select();
+            input.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(input.value).then(() => {
+                const btn = document.getElementById('copy-btn');
+                btn.textContent = '✅ SKOPIOWANO!';
+            });
+        }
+
+        function verifyKey() {
+            const input = document.getElementById('verify-key-input').value.trim();
+            const resultBox = document.getElementById('verify-result');
+            
+            if (!input) {
+                resultBox.className = 'result-box error';
+                resultBox.textContent = '❌ Wprowadź klucz licencyjny do weryfikacji!';
+                resultBox.style.display = 'block';
+                return;
+            }
+
+            // Regex sprawdzający wzorzec
+            const licenseRegex = /^Boty-SZCZUR=\d[^a-zA-Z0-9\s]\d[a-z]\d-\d[a-z]-\d[A-Z]\d{3}-[a-z]-[^a-zA-Z0-9\s]\d[^a-zA-Z0-9\s]\d+$/;
+
+            if (licenseRegex.test(input)) {
+                resultBox.className = 'result-box success';
+                resultBox.textContent = '✅ DOSTĘP PRZYZNANY - Licencja jest w pełni poprawna!';
+                resultBox.style.display = 'block';
+            } else {
+                resultBox.className = 'result-box error';
+                resultBox.textContent = '❌ BRAK DOSTĘPU - Licencja jest niepoprawna lub uszkodzona!';
+                resultBox.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>

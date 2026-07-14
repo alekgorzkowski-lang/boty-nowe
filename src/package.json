@@ -1,0 +1,30 @@
+{
+  "name": "boty-by-patolovee",
+  "version": "1.0.0",
+  "description": "Advanced Minecraft Bot Manager by pato_lovee",
+  "main": "main.js",
+  "author": "pato_lovee",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^28.3.3",
+    "electron-builder": "^24.13.3"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^0.1.88",
+    "ansi-to-html": "^0.7.2",
+    "axios": "^1.6.0",
+    "canvas": "^3.2.0",
+    "minecraft-protocol": "^1.45.0",
+    "mineflayer": "^4.33.0",
+    "mineflayer-pathfinder": "^2.4.0",
+    "prismarine-viewer": "^1.33.0",
+    "socks-proxy-agent": "^7.0.0",
+    "tesseract.js": "^7.0.0",
+    "express": "^4.18.2",
+    "ws": "^8.16.0"
+  }
+}

@@ -1,0 +1,22 @@
+appId: com.patolovee.boty
+productName: Boty
+compression: store
+directories:
+  output: ../dist4
+  buildResources: build
+files:
+  - filter:
+      - main.js
+      - index.html
+      - package.json
+      - node_modules/**/*
+win:
+  signAndEditExecutable: false
+  target:
+    - target: nsis
+      arch:
+        - x64
+nsis:
+  oneClick: true
+  perMachine: false
+electronVersion: 28.3.3

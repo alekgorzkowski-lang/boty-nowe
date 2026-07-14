@@ -1,0 +1,79 @@
+Created At: 2026-07-13T22:11:08Z
+Completed At: 2026-07-13T22:11:08Z
+File Path: `file:///c:/Users/szczur/Desktop/Cheaty%20SRC/Boty%20AnA/src/index.html`
+Total Lines: 3194
+Total Bytes: 132734
+Showing lines 1330 to 1400
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+1330: </head>
+1331: <body>
+1332:     
+1333:     <div class="license-modal" id="license-modal">
+1334:         <div class="license-box">
+1335:             <div class="license-header">
+1336:                 <div class="license-icon">🔒</div>
+1337:                 <div class="license-title">WERYFIKACJA LICENCJI</div>
+1338:                 <div class="license-subtitle">License Protected Edition</div>
+1339:             </div>
+1340: 
+1341:             <div class="license-info-box">
+1342:                 <p><strong>ℹ️ Wymagana ważna licencja do uruchomienia programu</strong></p>
+1343:                 <p>• Klucz zostanie zapisany lokalnie</p>
+1344:                 <p>• Automatyczna weryfikacja co 5 minut</p>
+1345:             </div>
+1346: 
+1347:             <div class="license-input-group">
+1348:                 <label class="license-label">🔑 Klucz Licencyjny</label>
+1349:                 <input 
+1350:                     type="text" 
+1351:                     class="license-input" 
+1352:                     id="license-key-input" 
+1353:                     placeholder="XXXX-XXXX-XXXX-XXXX"
+1354:                     maxlength="100"
+1355:                     onkeypress="if(event.key==='Enter') verifyLicense()">
+1356:             </div>
+1357: 
+1358:             <button class="license-verify-btn" id="license-verify-btn" onclick="verifyLicense()">
+1359:                 ✓ ZWERYFIKUJ LICENCJĘ
+1360:             </button>
+1361: 
+1362:             <div class="license-status" id="license-status"></div>
+1363: 
+1364:             <div class="license-footer">
+1365:                 <div class="license-contact">
+1366:                     <p><strong>🚫 Nie masz licencji?</strong></p>
+1367:                     <p>Skontaktuj się z administratorem:</p>
+1368:                     <a href="#" class="license-discord" onclick="return false;">
+1369:                         💬 Discord: Bociki / pato_lovee
+1370:                     </a>
+1371:                 </div>
+1372:             </div>
+1373:         </div>
+1374:     </div>
+1375: 
+1376:     <!-- BLOCKED OVERLAY -->
+1377:     <div class="blocked-overlay" id="blocked-overlay"></div>
+1378: 
+1379:     <div class="container">
+1380:         <div class="sidebar">
+1381:             <div class="tabs-nav">
+1382:                 <button class="tab-button active" data-tab="connection">🌐 Połączenie</button>
+1383:                 <button class="tab-button" data-tab="automation">⚙️ Automat</button>
+1384:                 <button class="tab-button" data-tab="mimic">👥 PODĄŻANIE</button>
+1385:                 <button class="tab-button" data-tab="accounts">🤖 Konta</button>
+1386:                 <button class="tab-button" data-tab="terminal">💻 Konsola</button>
+1387:                 <button class="tab-button" data-tab="webhook">📢 Discord</button>
+1388:                 <button class="tab-button" data-tab="profiles">📂 Profile</button>
+1389:             </div>
+1390:             
+1391:             <div class="tabs-content">
+1392:                 <!-- TAB: CONNECTION -->
+1393:                 <div class="tab-panel active" id="tab-connection">
+1394:                     <h2>🌐 POŁĄCZENIE</h2>
+1395:                     
+1396:                     <div class="config-section">
+1397:                         <h3>🌐 SERWER</h3>
+1398:                         <label>Host</label>
+1399:                         <input type="text" id="server-host" value="szefy.pl" placeholder="np. szefy.pl">
+1400:                         
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.

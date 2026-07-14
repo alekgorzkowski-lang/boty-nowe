@@ -1,0 +1,108 @@
+Created At: 2026-07-13T21:19:12Z
+Completed At: 2026-07-13T21:19:12Z
+File Path: `file:///c:/Users/szczur/Desktop/Cheaty%20SRC/Boty%20AnA/src/main.js`
+Total Lines: 4613
+Total Bytes: 157386
+Showing lines 1 to 100
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+1: const { app, BrowserWindow, ipcMain } = require('electron');
+2: const mineflayer = require('mineflayer');
+3: const { pathfinder } = require('mineflayer-pathfinder');
+4: const { mineflayer: mineflayerViewer } = require('prismarine-viewer');
+5: const axios = require('axios');
+6: const fs = require('fs').promises;
+7: const path = require('path');
+8: const { SocksProxyAgent } = require('socks-proxy-agent');
+9: 
+10: function createProxyAgent(proxyStr) {
+11:   if (!proxyStr) return null;
+12:   let urlStr = proxyStr.trim();
+13:   try {
+14:     const parts = urlStr.split(':');
+15:     if (parts.length === 4) {
+16:       const host = parts[0];
+17:       const port = parts[1];
+18:       const user = parts[2];
+19:       const pass = parts[3];
+20:       urlStr = `socks5://${encodeURIComponent(user)}:${encodeURIComponent(pass)}@${host}:${port}`;
+21:     } else if (parts.length === 3) {
+22:       const host = parts[0];
+23:       const port = parts[1];
+24:       const user = parts[2];
+25:       urlStr = `socks5://${encodeURIComponent(user)}@${host}:${port}`;
+26:     } else if (!urlStr.includes('://')) {
+27:       urlStr = 'socks5://' + urlStr;
+28:     }
+29:     return new SocksProxyAgent(urlStr);
+30:   } catch (error) {
+31:     console.error('Failed to parse proxy:', proxyStr, error.message);
+32:     return null;
+33:   }
+34: }
+35: 
+36: 
+37: 
+38: class ConfigManager {
+39:   constructor() {
+40:     // Local configuration file inside the application working folder for guaranteed write access
+41:     this.configPath = path.join(process.cwd(), 'zapisane_konta.json');
+42:     this.config = null;
+43:   }
+44: 
+45:   async load() {
+46:     try {
+47:       const data = await fs.readFile(this.configPath, 'utf8');
+48:       this.config = JSON.parse(data);
+49:       Logger.success(`📂 Konfiguracja załadowana z pliku lokalnego: ${this.configPath}`);
+50:       return this.config;
+51:     } catch (error) {
+52:       // Fallback: try loading from old AppData if local is not present yet
+53:       try {
+54:         const oldPath = path.join(app.getPath('userData'), 'config.json');
+55:         const data = await fs.readFile(oldPath, 'utf8');
+56:         this.config = JSON.parse(data);
+57:         Logger.success(`📂 Zaimportowano konta z AppData: ${oldPath}`);
+58:         // Save to local file immediately
+59:         await this.save(this.config);
+60:         return this.config;
+61:       } catch (err) {
+62:         Logger.info('📂 Brak pliku zapisane_konta.json - tworzę nowy przy pierwszej zmianie');
+63:         return null;
+64:       }
+65:     }
+66:   }
+67: 
+68:   async save(config) {
+69:     try {
+70:       const data = JSON.stringify(config, null, 2);
+71:       await fs.writeFile(this.configPath, data, 'utf8');
+72:       this.config = config;
+73:       Logger.success(`💾 Konfiguracja pomyślnie zapisana do: ${this.configPath}`);
+74:       return true;
+75:     } catch (error) {
+76:       Logger.error(`❌ Błąd zapisu konfiguracji: ${error.message}`);
+77:       return false;
+78:     }
+79:   }
+80: 
+81:   getConfig() {
+82:     return this.config;
+83:   }
+84: }
+85: 
+86: const configManager = new ConfigManager();
+87: 
+88: 
+89: 
+90: const LICENSE_CONFIG = {
+91:   API_URL: 'http://bociki.pythonanywhere.com',
+92:   VERIFY_ENDPOINT: '/verify',
+93:   CHECK_INTERVAL: 3 * 24 * 60 * 60 * 1000, 
+94:   LICENSE_FILE: 'license.dat',
+95:   MAX_RETRY: 3
+96: };
+97: 
+98: class LicenseManager {
+99:   constructor() {
+100:     this.licenseKey = null;
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.

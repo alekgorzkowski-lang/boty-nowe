@@ -1,0 +1,209 @@
+Created At: 2026-07-13T21:19:48Z
+Completed At: 2026-07-13T21:19:48Z
+File Path: `file:///c:/Users/szczur/Desktop/Cheaty%20SRC/Boty%20AnA/src/index.html`
+Total Lines: 3137
+Total Bytes: 131974
+Showing lines 1300 to 1500
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+1300:             z-index: 10000;
+1301:         }
+1302: 
+1303:         .toast.show {
+1304:             opacity: 1;
+1305:             transform: translateY(0);
+1306:         }
+1307: 
+1308:         /* Custom Scrollbars */
+1309:         ::-webkit-scrollbar {
+1310:             width: 8px;
+1311:             height: 8px;
+1312:         }
+1313: 
+1314:         ::-webkit-scrollbar-track {
+1315:             background: transparent;
+1316:         }
+1317: 
+1318:         ::-webkit-scrollbar-thumb {
+1319:             background: rgba(255, 255, 255, 0.1);
+1320:             border-radius: 4px;
+1321:         }
+1322: 
+1323:         ::-webkit-scrollbar-thumb:hover {
+1324:             background: rgba(255, 255, 255, 0.2);
+1325:         }
+1326:     </style>
+1327: 
+1328: 
+1329: </head>
+1330: <body>
+1331:     
+1332:     <div class="license-modal" id="license-modal">
+1333:         <div class="license-box">
+1334:             <div class="license-header">
+1335:                 <div class="license-icon">🔒</div>
+1336:                 <div class="license-title">WERYFIKACJA LICENCJI</div>
+1337:                 <div class="license-subtitle">License Protected Edition</div>
+1338:             </div>
+1339: 
+1340:             <div class="license-info-box">
+1341:                 <p><strong>ℹ️ Wymagana ważna licencja do uruchomienia programu</strong></p>
+1342:                 <p>• Klucz zostanie zapisany lokalnie</p>
+1343:                 <p>• Automatyczna weryfikacja co 5 minut</p>
+1344:             </div>
+1345: 
+1346:             <div class="license-input-group">
+1347:                 <label class="license-label">🔑 Klucz Licencyjny</label>
+1348:                 <input 
+1349:                     type="text" 
+1350:                     class="license-input" 
+1351:                     id="license-key-input" 
+1352:                     placeholder="XXXX-XXXX-XXXX-XXXX"
+1353:                     maxlength="100"
+1354:                     onkeypress="if(event.key==='Enter') verifyLicense()">
+1355:             </div>
+1356: 
+1357:             <button class="license-verify-btn" id="license-verify-btn" onclick="verifyLicense()">
+1358:                 ✓ ZWERYFIKUJ LICENCJĘ
+1359:             </button>
+1360: 
+1361:             <div class="license-status" id="license-status"></div>
+1362: 
+1363:             <div class="license-footer">
+1364:                 <div class="license-contact">
+1365:                     <p><strong>🚫 Nie masz licencji?</strong></p>
+1366:                     <p>Skontaktuj się z administratorem:</p>
+1367:                     <a href="#" class="license-discord" onclick="return false;">
+1368:                         💬 Discord: Bociki / pato_lovee
+1369:                     </a>
+1370:                 </div>
+1371:             </div>
+1372:         </div>
+1373:     </div>
+1374: 
+1375:     <!-- BLOCKED OVERLAY -->
+1376:     <div class="blocked-overlay" id="blocked-overlay"></div>
+1377: 
+1378:     <div class="container">
+1379:         <div class="sidebar">
+1380:             <div class="tabs-nav">
+1381:                 <button class="tab-button active" data-tab="connection">🌐 Połączenie</button>
+1382:                 <button class="tab-button" data-tab="automation">⚙️ Automat</button>
+1383:                 <button class="tab-button" data-tab="mimic">👥 PODĄŻANIE</button>
+1384:                 <button class="tab-button" data-tab="accounts">🤖 Konta</button>
+1385:                 <button class="tab-button" data-tab="terminal">💻 Konsola</button>
+1386:                 <button class="tab-button" data-tab="webhook">📢 Discord</button>
+1387:             </div>
+1388:             
+1389:             <div class="tabs-content">
+1390:                 <!-- TAB: CONNECTION -->
+1391:                 <div class="tab-panel active" id="tab-connection">
+1392:                     <h2>🌐 POŁĄCZENIE</h2>
+1393:                     
+1394:                     <div class="config-section">
+1395:                         <h3>🌐 SERWER</h3>
+1396:                         <label>Host</label>
+1397:                         <input type="text" id="server-host" value="szefy.pl" placeholder="np. szefy.pl">
+1398:                         
+1399:                         <label>Port</label>
+1400:                         <input type="number" id="server-port" value="25565">
+1401:                         
+1402:                         <label>Wersja</label>
+1403:                         <input type="text" id="server-version" value="1.21.1">
+1404: 
+1405:                         <div class="toggle-container">
+1406:                             <span class="toggle-label">⚡️ SERWER WYMAGA TXT</span>
+1407:                             <label class="toggle-switch">
+1408:                                 <input type="checkbox" id="requires-txt-toggle" checked>
+1409:                                 <span class="toggle-slider"></span>
+1410:                             </label>
+1411:                         </div>
+1412:                     </div>
+1413: 
+1414:                     <div class="config-section">
+1415:                         <h3>🌐 SYSTEM PROXY</h3>
+1416:                         
+1417:                         <div class="toggle-container">
+1418:                             <span class="toggle-label">Włącz Proxy</span>
+1419:                             <label class="toggle-switch">
+1420:                                 <input type="checkbox" id="proxy-enabled">
+1421:                                 <span class="toggle-slider"></span>
+1422:                             </label>
+1423:                         </div>
+1424: 
+1425:                         <div class="advanced-option">
+1426:                             <label>Lista serwerów proxy (SOCKS5/SOCKS4, jedno na linię)</label>
+1427:                             <p class="hint-text">
+1428:                                 Wpisz w formacie: <code>host:port</code> lub <code>host:port:user:pass</code><br>
+1429:                                 Każdy bot użyje kolejnego proxy z listy (round-robin).
+1430:                             </p>
+1431:                             <textarea id="proxy-list" placeholder="np. 127.0.0.1:1080&#10;192.168.1.1:1080:login:haslo" style="width: 100%; height: 120px; font-family: monospace; background: var(--bg-input); border: 1px solid rgba(255,255,255,0.1); color: var(--text-primary); border-radius: 8px; padding: 10px; resize: vertical;"></textarea>
+1432:                         </div>
+1433:                     </div>
+1434:                 </div>
+1435: 
+1436:                 <!-- TAB: AUTOMATION -->
+1437:                 <div class="tab-panel" id="tab-automation">
+1438:                     <h2>⚙️ AUTOMATYZACJA</h2>
+1439:                     
+1440:                     <div class="config-section">
+1441:                         <h3>⚙️ PODSTAWOWE USTAWIENIA</h3>
+1442:                         <label>Opóźnienie wejścia (sekundy)</label>
+1443:                         <p class="hint-text">
+1444:                             ⏱️ Co ile sekund kolejny bot ma wchodzić na serwer
+1445:                         </p>
+1446:                         <input type="number" id="join-delay" value="5" min="1" max="60">
+1447: 
+1448:                         <label>Opóźnienie komend (sekundy)</label>
+1449:                         <p class="hint-text">
+1450:                             ⏱️ Odstęp czasowy między botami przy wysyłaniu komendy do wszystkich
+1451:                         </p>
+1452:                         <input type="number" id="command-delay" value="10" min="0" max="300">
+1453: 
+1454:                         <label>Tryb autoryzacji</label>
+1455:                         <select id="auth-mode" style="width: 100%; padding: 12px; background: var(--bg-input); border: 1px solid rgba(255,255,255,0.1); color: var(--text-primary); border-radius: 8px; font-family: 'Outfit', sans-serif; font-size: 13px; margin-bottom: 12px;">
+1456:                             <option value="smart" selected>Wykryj z czatu (smart)</option>
+1457:                             <option value="register">Zawsze Rejestracja (/register)</option>
+1458:                             <option value="login">Zawsze Logowanie (/login)</option>
+1459:                         </select>
+1460: 
+1461:                         <label>Komenda rejestracji</label>
+1462:                         <p class="hint-text">
+1463:                             Dostępne tagi: <code>{password}</code>, <code>{code}</code> (lub <code>{kod}</code>)<br>
+1464:                             Przykład: <code>/register {password} {password} {code}</code>
+1465:                         </p>
+1466:                         <input type="text" id="register-command" value="/register {password} {password} {code}" placeholder="np. /register {password} {password} {code}" style="margin-bottom: 12px;">
+1467: 
+1468:                         <label>Komenda logowania</label>
+1469:                         <p class="hint-text">
+1470:                             ℹ️ Użyj <code>{password}</code> w miejscu hasła.<br>
+1471:                             Przykład: <code>/login {password}</code>
+1472:                         </p>
+1473:                         <input type="text" id="login-command" value="/login {password}" placeholder="np. /login {password}">
+1474:                         
+1475:                         <div class="toggle-container">
+1476:                             <span class="toggle-label">Auto-Rejoin po wywaleniu</span>
+1477:                             <label class="toggle-switch">
+1478:                                 <input type="checkbox" id="auto-rejoin-toggle" checked>
+1479:                                 <span class="toggle-slider"></span>
+1480:                             </label>
+1481:                         </div>
+1482: 
+1483:                         <div class="advanced-option" style="margin-top: 10px;">
+1484:                             <label>Opóźnienie Auto-Rejoin (sekundy)</label>
+1485:                             <input type="number" id="auto-rejoin-delay" min="1" max="3600" value="10">
+1486:                         </div>
+1487:                     </div>
+1488: 
+1489:                     <div class="config-section">
+1490:                         <h3>🧱 OMINIĘCIE CAPTCHA (BLOKI)</h3>
+1491:                         
+1492:                         <div class="toggle-container">
+1493:                             <span class="toggle-label">Włącz automatyczny dekoder bloków</span>
+1494:                             <label class="toggle-switch">
+1495:                                 <input type="checkbox" id="captcha-enabled" checked>
+1496:                                 <span class="toggle-slider"></span>
+1497:                             </label>
+1498:                         </div>
+1499: 
+1500:                         <div class="advanced-option" style="margin-top: 12px;">
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.

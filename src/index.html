@@ -1,0 +1,3473 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Sterowania</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Modern Cyber Dark Theme */
+            --bg-main: #080b11;
+            --bg-card: rgba(18, 24, 38, 0.85);
+            --bg-sidebar: #04060b;
+            --bg-input: #131a2b;
+            --border-accent: #0070f3;
+            --border-glow: rgba(0, 112, 243, 0.35);
+            --border-glow-strong: rgba(0, 223, 216, 0.5);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-accent: #00dfd8;
+            --text-accent-glow: 0 0 12px rgba(0, 223, 216, 0.4);
+            --btn-blue-start: #0070f3;
+            --btn-blue-end: #00dfd8;
+            --btn-text: #ffffff;
+            
+            /* Status Colors */
+            --status-success: #00f076;
+            --status-error: #ff2a5f;
+            --status-warning: #ffcc00;
+            --status-info: #00b0ff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, var(--bg-main) 0%, #030407 100%);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* License modal styling */
+        .license-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(4, 6, 11, 0.96);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            backdrop-filter: blur(12px);
+        }
+
+        .license-modal.active {
+            display: flex;
+        }
+
+        .license-box {
+            background: linear-gradient(135deg, #0d1220 0%, #060913 100%);
+            border: 1px solid rgba(0, 112, 243, 0.5);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 550px;
+            width: 90%;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), 0 0 80px var(--border-glow);
+            animation: licenseSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes licenseSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(-40px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .license-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .license-icon {
+            font-size: 64px;
+            margin-bottom: 15px;
+            animation: pulse 2.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; filter: drop-shadow(0 0 10px rgba(0,223,216,0.3)); }
+            50% { transform: scale(1.05); opacity: 0.85; filter: drop-shadow(0 0 20px rgba(0,223,216,0.6)); }
+        }
+
+        .license-title {
+            font-size: 28px;
+            color: var(--text-primary);
+            text-shadow: var(--text-accent-glow);
+            margin-bottom: 8px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .license-subtitle {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+        }
+
+        .license-input-group {
+            margin-bottom: 25px;
+        }
+
+        .license-label {
+            display: block;
+            color: var(--text-primary);
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .license-input {
+            width: 100%;
+            padding: 14px;
+            background: var(--bg-input);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 15px;
+            border-radius: 10px;
+            text-align: center;
+            letter-spacing: 1.5px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .license-input:focus {
+            outline: none;
+            border-color: var(--border-accent);
+            box-shadow: 0 0 20px var(--border-glow);
+            transform: translateY(-1px);
+        }
+
+        .license-verify-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--btn-blue-start) 0%, var(--btn-blue-end) 100%);
+            border: none;
+            color: var(--btn-text);
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            border-radius: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 112, 243, 0.3);
+            margin-bottom: 15px;
+        }
+
+        .license-verify-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(0, 112, 243, 0.5), 0 0 15px var(--border-glow-strong);
+        }
+
+        .license-verify-btn:disabled {
+            background: #272f3d;
+            color: #64748b;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .license-status {
+            padding: 14px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .license-status.success {
+            display: block;
+            background: rgba(0, 240, 118, 0.15);
+            border: 1px solid var(--status-success);
+            color: var(--status-success);
+            animation: successPulse 1s ease-in-out;
+        }
+
+        .license-status.error {
+            display: block;
+            background: rgba(255, 42, 95, 0.15);
+            border: 1px solid var(--status-error);
+            color: var(--status-error);
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .license-status.blocked {
+            display: block;
+            background: rgba(255, 42, 95, 0.2);
+            border: 1px solid var(--status-error);
+            color: var(--status-error);
+            animation: blockedPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes successPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        @keyframes blockedPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 15px rgba(255, 42, 95, 0.4); }
+            50% { transform: scale(1.02); box-shadow: 0 0 25px rgba(255, 42, 95, 0.7); }
+        }
+
+        .license-footer {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .license-contact {
+            color: var(--text-secondary);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .license-contact strong {
+            color: var(--text-primary);
+        }
+
+        .license-discord {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 13px;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .license-discord:hover {
+            background: rgba(0, 112, 243, 0.15);
+            border-color: var(--border-accent);
+            transform: scale(1.03);
+        }
+
+        .license-info-box {
+            background: rgba(0, 112, 243, 0.06);
+            border-left: 3px solid var(--border-accent);
+            padding: 14px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            text-align: left;
+        }
+
+        .license-info-box p {
+            color: var(--text-secondary);
+            font-size: 12px;
+            line-height: 1.5;
+            margin-bottom: 6px;
+        }
+
+        .license-info-box p:last-child {
+            margin-bottom: 0;
+        }
+
+        .blocked-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 42, 95, 0.03);
+            pointer-events: none;
+            z-index: 9999;
+            display: none;
+        }
+
+        .blocked-overlay.active {
+            display: block;
+            animation: redPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes redPulse {
+            0%, 100% { opacity: 0.03; }
+            50% { opacity: 0.12; }
+        }
+
+        /* Container & Layout */
+        .container {
+            display: flex;
+            height: 100%;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 560px;
+            background: var(--bg-sidebar);
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 10px 0 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Tabs Nav */
+        .tabs-nav {
+            display: flex;
+            background: #020305;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            overflow-x: auto;
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 16px 8px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-family: 'Outfit', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            border-bottom: 2px solid transparent;
+            white-space: nowrap;
+        }
+
+        .tab-button:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .tab-button.active {
+            color: var(--text-accent);
+            border-bottom-color: var(--text-accent);
+            background: rgba(0, 223, 216, 0.05);
+            text-shadow: 0 0 10px rgba(0, 223, 216, 0.2);
+        }
+
+        .tabs-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            padding-bottom: 160px; /* Space for fixed bottom buttons */
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.25s ease-out;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .sidebar h2 {
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .config-section {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .config-section h3 {
+            color: var(--text-accent);
+            margin-bottom: 15px;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 8px;
+        }
+
+        label {
+            display: block;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 10px 12px;
+            margin-bottom: 15px;
+            background: var(--bg-input);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            border-radius: 8px;
+            transition: all 0.25s ease;
+            font-size: 13px;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--border-accent);
+            box-shadow: 0 0 0 3px rgba(0, 112, 243, 0.25);
+            background: rgba(19, 26, 43, 0.8);
+        }
+
+        input[type="number"] {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .radio-option input[type="radio"] {
+            width: auto;
+            margin: 0;
+            cursor: pointer;
+            accent-color: var(--text-accent);
+        }
+
+        .radio-option label {
+            margin: 0;
+            cursor: pointer;
+            color: var(--text-primary);
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .bot-slot {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 8px;
+            border-left: 3px solid var(--border-accent);
+        }
+
+        .bot-slot-label {
+            grid-column: 1 / -1;
+            color: var(--text-primary);
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .bot-slot input {
+            margin-bottom: 0;
+        }
+
+        /* Fixed bottom buttons for starting/stopping bots */
+        .sidebar-actions-fixed {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(to top, #04060b 80%, rgba(4, 6, 11, 0) 100%);
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            z-index: 10;
+        }
+
+        .add-bot-btn {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            border-radius: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.25s;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .add-bot-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        button.action-btn-main {
+            width: 100%;
+            padding: 14px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 14px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        #start-bots-btn {
+            background: linear-gradient(135deg, var(--btn-blue-start) 0%, var(--btn-blue-end) 100%);
+            color: var(--btn-text);
+            box-shadow: 0 4px 12px rgba(0, 112, 243, 0.25);
+        }
+
+        #start-bots-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 112, 243, 0.4), 0 0 12px var(--border-glow-strong);
+        }
+
+        #stop-all-btn {
+            background: linear-gradient(135deg, var(--status-error) 0%, #c40030 100%);
+            color: #ffffff;
+            margin-bottom: 0;
+            box-shadow: 0 4px 12px rgba(255, 42, 95, 0.2);
+        }
+
+        #stop-all-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 42, 95, 0.4);
+        }
+
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .toggle-label {
+            color: var(--text-primary);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #1e293b;
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #94a3b8;
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: var(--border-accent);
+            border-color: var(--border-accent);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+            background-color: #ffffff;
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+        }
+
+        .hint-text {
+            color: var(--status-warning);
+            font-size: 11px;
+            margin-bottom: 8px;
+            line-height: 1.4;
+            opacity: 0.9;
+        }
+
+        .advanced-option {
+            margin-bottom: 15px;
+            padding: 14px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 8px;
+            border-left: 3px solid var(--border-accent);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-left: 3px solid var(--border-accent);
+        }
+
+        .advanced-option label {
+            margin-top: 8px;
+        }
+        .advanced-option label:first-child {
+            margin-top: 0;
+        }
+
+        /* Main Content & Bot Grid */
+        .main-content {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            flex-shrink: 0;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--text-primary);
+            text-shadow: var(--text-accent-glow);
+            letter-spacing: 2px;
+            animation: glow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px rgba(0, 112, 243, 0.3), 0 0 25px rgba(0, 112, 243, 0.2); }
+            to { text-shadow: 0 0 15px rgba(0, 223, 216, 0.5), 0 0 35px rgba(0, 112, 243, 0.4); }
+        }
+
+        .bot-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 20px;
+            flex: 1;
+            align-content: start;
+            overflow-y: auto;
+        }
+
+        /* Bot Card Styling */
+        .bot-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 18px;
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+            height: fit-content;
+            backdrop-filter: blur(8px);
+        }
+
+        .bot-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(0, 112, 243, 0.5);
+            box-shadow: 0 8px 30px rgba(0, 112, 243, 0.15), 0 0 15px rgba(0, 112, 243, 0.1);
+        }
+
+        .bot-card.status-kicked {
+            border-color: var(--status-error);
+            box-shadow: 0 0 20px rgba(255, 42, 95, 0.15);
+        }
+
+        .bot-card.status-error {
+            border-color: var(--status-error);
+            animation: errorPulseCard 1.5s ease-in-out infinite;
+        }
+
+        @keyframes errorPulseCard {
+            0%, 100% { box-shadow: 0 0 15px rgba(255, 42, 95, 0.2); border-color: rgba(255, 42, 95, 0.4); }
+            50% { box-shadow: 0 0 30px rgba(255, 42, 95, 0.45); border-color: rgba(255, 42, 95, 0.8); }
+        }
+
+        .bot-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .bot-username {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .bot-username:hover {
+            color: var(--text-accent);
+            text-shadow: 0 0 8px rgba(0, 223, 216, 0.4);
+            transform: translateX(2px);
+        }
+
+        .bot-username:hover::after {
+            content: '🔍 Kliknij aby otworzyć szczegóły';
+            position: absolute;
+            top: -28px;
+            left: 0;
+            background: #0f172a;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            white-space: nowrap;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            z-index: 1000;
+        }
+
+        .bot-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .bot-status {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-idle { background: #334155; color: #cbd5e1; }
+        .status-connecting { background: rgba(0, 176, 255, 0.15); color: var(--status-info); border: 1px solid rgba(0, 176, 255, 0.3); }
+        .status-spawned { background: rgba(0, 240, 118, 0.15); color: var(--status-success); border: 1px solid rgba(0, 240, 118, 0.3); }
+        .status-ready { background: rgba(0, 223, 216, 0.15); color: var(--text-accent); border: 1px solid rgba(0, 223, 216, 0.3); }
+        .status-kicked { background: rgba(255, 42, 95, 0.15); color: var(--status-error); border: 1px solid rgba(255, 42, 95, 0.3); }
+        .status-error { background: rgba(255, 42, 95, 0.2); color: var(--status-error); border: 1px solid rgba(255, 42, 95, 0.4); }
+        .status-disconnected { background: rgba(255, 196, 0, 0.15); color: var(--status-warning); border: 1px solid rgba(255, 196, 0, 0.3); }
+
+        .bot-close-btn {
+            background: rgba(255, 42, 95, 0.1);
+            color: var(--status-error);
+            border: 1px solid rgba(255, 42, 95, 0.2);
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s;
+            padding: 0;
+        }
+
+        .bot-close-btn:hover {
+            background: var(--status-error);
+            color: #fff;
+            transform: scale(1.1) rotate(90deg);
+        }
+
+        .bot-console {
+            background: #020408;
+            padding: 10px;
+            border-radius: 8px;
+            height: 120px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: scroll;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            line-height: 1.4;
+            margin-top: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: #e2e8f0;
+        }
+
+        .nearby-players {
+            background: rgba(0, 240, 118, 0.05);
+            padding: 8px 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            border-left: 3px solid var(--status-success);
+            font-size: 11px;
+        }
+
+        .nearby-players-title {
+            color: var(--status-success);
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .player-list {
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .chat-input-container {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .chat-input-container input {
+            flex: 1;
+            margin: 0;
+            padding: 8px 10px;
+            font-size: 12px;
+            border-radius: 6px;
+        }
+
+        .chat-send-btn {
+            padding: 8px 14px;
+            margin: 0;
+            font-size: 12px;
+            width: auto;
+            border-radius: 6px;
+            font-weight: 600;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chat-send-btn:hover {
+            background: var(--border-accent);
+            border-color: var(--border-accent);
+        }
+
+        /* Terminal Tab Page */
+        .terminal-container {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 220px);
+        }
+
+        .terminal-title {
+            color: var(--text-primary);
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .terminal-output {
+            flex: 1;
+            background: #020408;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 12px;
+            overflow-y: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #cbd5e1;
+            margin-bottom: 12px;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .terminal-line {
+            margin-bottom: 6px;
+            padding: 4px;
+            border-left: 2px solid transparent;
+            transition: all 0.15s;
+        }
+
+        .terminal-line:hover {
+            background: rgba(255, 255, 255, 0.02);
+            border-left-color: var(--border-accent);
+        }
+
+        .terminal-prompt {
+            color: var(--status-success);
+            font-weight: 700;
+        }
+
+        .terminal-command {
+            color: var(--text-primary);
+            margin-left: 8px;
+        }
+
+        .terminal-input-container {
+            display: flex;
+            gap: 8px;
+        }
+
+        .terminal-input {
+            flex: 1;
+            padding: 12px;
+            background: var(--bg-input);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            border-radius: 8px;
+            font-size: 13px;
+            transition: all 0.2s;
+            margin-bottom: 0;
+        }
+
+        .terminal-send-btn {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, var(--btn-blue-start) 0%, var(--btn-blue-end) 100%);
+            border: none;
+            color: var(--btn-text);
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            border-radius: 8px;
+            text-transform: uppercase;
+            transition: all 0.25s;
+            width: auto;
+            margin: 0;
+        }
+
+        .terminal-send-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(0, 112, 243, 0.3);
+        }
+
+        .terminal-help {
+            background: rgba(255, 196, 0, 0.05);
+            border: 1px solid rgba(255, 196, 0, 0.15);
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 3px solid var(--status-warning);
+            font-size: 11px;
+            line-height: 1.5;
+            color: var(--text-secondary);
+        }
+
+        .terminal-help strong {
+            color: var(--text-primary);
+        }
+
+        .gui-slot-line {
+            color: var(--text-primary);
+            padding-left: 15px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .gui-header {
+            color: var(--text-accent);
+            font-weight: 700;
+        }
+
+        /* Modal Overlays */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(4, 6, 11, 0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #0b0f19;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            width: 90%;
+            max-width: 1200px;
+            height: 94%;
+            padding: 25px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6), 0 0 50px rgba(0, 112, 243, 0.1);
+            display: flex;
+            flex-direction: column;
+            animation: modalSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 12px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-primary);
+            text-shadow: var(--text-accent-glow);
+        }
+
+        .modal-close-btn {
+            background: rgba(255, 42, 95, 0.1);
+            color: var(--status-error);
+            border: 1px solid rgba(255, 42, 95, 0.2);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .modal-close-btn:hover {
+            background: var(--status-error);
+            color: #fff;
+            transform: rotate(90deg) scale(1.05);
+        }
+
+        .modal-info-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .modal-info-box {
+            flex: 1;
+            min-width: 160px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .modal-info-label {
+            color: var(--text-secondary);
+            font-size: 10px;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .modal-info-value {
+            color: var(--text-primary);
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .modal-viewer-section {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 15px;
+        }
+
+        .modal-viewer-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .modal-viewer-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+        }
+
+        .modal-viewer-btn {
+            padding: 12px;
+            background: linear-gradient(135deg, var(--btn-blue-start) 0%, var(--btn-blue-end) 100%);
+            border: none;
+            color: var(--btn-text);
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            border-radius: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.25s;
+        }
+
+        .modal-viewer-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 112, 243, 0.3);
+        }
+
+        .modal-viewer-btn:disabled {
+            background: #1e293b;
+            color: #64748b;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .modal-viewer-btn.copy {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        .modal-viewer-btn.copy:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: none;
+        }
+
+        .modal-console-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .modal-console-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .modal-console-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .modal-copy-logs-btn {
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 11px;
+            cursor: pointer;
+            border-radius: 4px;
+            text-transform: uppercase;
+            transition: all 0.2s;
+        }
+
+        .modal-copy-logs-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .modal-console {
+            flex: 1;
+            background: #020408;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 16px;
+            overflow-y: auto;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #cbd5e1;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .modal-chat-section {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-chat-input {
+            flex: 1;
+            padding: 12px;
+            background: var(--bg-input);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 0;
+        }
+
+        .modal-chat-input:focus {
+            outline: none;
+            border-color: var(--border-accent);
+            box-shadow: 0 0 0 3px rgba(0, 112, 243, 0.25);
+        }
+
+        .modal-chat-send {
+            width: auto;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, var(--btn-blue-start) 0%, var(--btn-blue-end) 100%);
+            border: none;
+            color: var(--btn-text);
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            border-radius: 8px;
+            text-transform: uppercase;
+            transition: all 0.2s;
+        }
+
+        .modal-chat-send:hover {
+            transform: translateY(-1px);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--bg-card);
+            border: 1px solid var(--text-accent);
+            color: var(--text-primary);
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 13px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 15px rgba(0, 223, 216, 0.25);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+            z-index: 10000;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+    </style>  <style>#blocked-overlay, #license-modal { display: none !important; }</style>
+</head>
+<body>
+    
+    <!-- LOGIN/REGISTER OVERLAY -->
+    <div id="login-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #070919; z-index: 99999; display: flex; align-items: center; justify-content: center; font-family: sans-serif;">
+        <div style="background: rgba(16, 20, 50, 0.6); backdrop-filter: blur(12px); border: 1px solid rgba(212, 165, 255, 0.2); padding: 40px; border-radius: 16px; width: 400px; box-shadow: 0 8px 32px rgba(0,0,0,0.5); text-align: center; color: #fff;">
+            <div style="font-size: 40px; margin-bottom: 10px;">🤖</div>
+            <h2 id="login-title" style="margin: 0 0 10px 0; font-size: 24px; color: #d4a5ff; font-weight: bold; letter-spacing: 1px;">SZEFY BOT MANAGER</h2>
+            <p id="login-subtitle" style="margin: 0 0 30px 0; color: #8fa0dd; font-size: 14px;">Zaloguj się lub utwórz konto VPS</p>
+            
+            <div style="text-align: left; margin-bottom: 20px;">
+                <label style="display: block; font-size: 12px; text-transform: uppercase; color: #8fa0dd; margin-bottom: 8px; font-weight: bold; letter-spacing: 0.5px;">Nazwa użytkownika</label>
+                <input type="text" id="login-username" placeholder="np. jarek" style="width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(212,165,255,0.2); border-radius: 8px; color: #fff; font-size: 16px; outline: none; box-sizing: border-box; transition: 0.3s;" onfocus="this.style.borderColor='#d4a5ff'" onblur="this.style.borderColor='rgba(212,165,255,0.2)'">
+            </div>
+
+            <div style="text-align: left; margin-bottom: 30px;">
+                <label style="display: block; font-size: 12px; text-transform: uppercase; color: #8fa0dd; margin-bottom: 8px; font-weight: bold; letter-spacing: 0.5px;">Hasło</label>
+                <input type="password" id="login-password" placeholder="••••••••" style="width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(212,165,255,0.2); border-radius: 8px; color: #fff; font-size: 16px; outline: none; box-sizing: border-box; transition: 0.3s;" onfocus="this.style.borderColor='#d4a5ff'" onblur="this.style.borderColor='rgba(212,165,255,0.2)'" onkeypress="if(event.key==='Enter') handleLogin()">
+            </div>
+
+            <div id="login-error" style="color: #ff5f5f; font-size: 14px; margin-bottom: 20px; display: none;"></div>
+
+            <button id="login-btn" onclick="handleLogin()" style="width: 100%; padding: 14px; background: linear-gradient(135deg, #d4a5ff, #8057e3); border: none; border-radius: 8px; color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 15px rgba(128,87,227,0.4);" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">✓ ZALOGUJ SIĘ</button>
+            
+            <div style="margin-top: 25px; font-size: 14px; color: #8fa0dd;">
+                <span id="login-switch-text">Nie masz konta?</span> 
+                <a href="#" id="login-switch-link" onclick="toggleRegisterMode()" style="color: #d4a5ff; text-decoration: none; font-weight: bold; margin-left: 5px;">Zarejestruj się</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="license-modal" id="license-modal">
+        <div class="license-box">
+            <div class="license-header">
+                <div class="license-icon">🔒</div>
+                <div class="license-title">WERYFIKACJA LICENCJI</div>
+                <div class="license-subtitle">License Protected Edition</div>
+            </div>
+
+            <div class="license-info-box">
+                <p><strong>ℹ️ Wymagana ważna licencja do uruchomienia programu</strong></p>
+                <p>• Klucz zostanie zapisany lokalnie</p>
+                <p>• Automatyczna weryfikacja co 5 minut</p>
+            </div>
+
+            <div class="license-input-group">
+                <label class="license-label">🔑 Klucz Licencyjny</label>
+                <input 
+                    type="text" 
+                    class="license-input" 
+                    id="license-key-input" 
+                    placeholder="XXXX-XXXX-XXXX-XXXX"
+                    maxlength="100"
+                    onkeypress="if(event.key==='Enter') verifyLicense()">
+            </div>
+
+            <button class="license-verify-btn" id="license-verify-btn" onclick="verifyLicense()">
+                ✓ ZWERYFIKUJ LICENCJĘ
+            </button>
+
+            <div class="license-status" id="license-status"></div>
+
+            <div class="license-footer">
+                <div class="license-contact">
+                    <p><strong>🚫 Nie masz licencji?</strong></p>
+                    <p>Skontaktuj się z administratorem:</p>
+                    <a href="#" class="license-discord" onclick="return false;">
+                        💬 Discord: Bociki / pato_lovee
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BLOCKED OVERLAY -->
+    <div class="blocked-overlay" id="blocked-overlay"></div>
+
+    <div class="container">
+        <div class="sidebar">
+            <div class="tabs-nav">
+                <button class="tab-button active" data-tab="connection">🌐 GŁÓWNE</button>
+                <button class="tab-button" data-tab="automation">⚙️ ZAAWANSOWANE</button>
+                <button class="tab-button" data-tab="terminal">💻 TERMINAL</button>
+                <button class="tab-button" data-tab="profiles">📂 PROFILE</button>
+            </div>
+            
+            <div class="tabs-content">
+                <!-- TAB: CONNECTION -->
+                <div class="tab-panel active" id="tab-connection">
+                    <h2>🌐 POŁĄCZENIE</h2>
+                    
+                    <div class="config-section">
+                        <h3>🌐 SERWER</h3>
+                        <label>Host</label>
+                        <input type="text" id="server-host" value="szefy.pl" placeholder="np. szefy.pl">
+                        
+                        <label>Port</label>
+                        <input type="number" id="server-port" value="25565">
+                        
+                        <label>Wersja</label>
+                        <input type="text" id="server-version" value="1.21.1">
+
+                        <div class="toggle-container">
+                            <span class="toggle-label">⚡️ SERWER WYMAGA TXT</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="requires-txt-toggle" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="config-section">
+                        <h3>🌐 SYSTEM PROXY</h3>
+                        
+                        <div class="toggle-container">
+                            <span class="toggle-label">Włącz Proxy</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="proxy-enabled">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="advanced-option">
+                            <label>Lista serwerów proxy (SOCKS5/SOCKS4, jedno na linię)</label>
+                            <p class="hint-text">
+                                Wpisz w formacie: <code>host:port</code> lub <code>host:port:user:pass</code><br>
+                                Każdy bot użyje kolejnego proxy z listy (round-robin).
+                            </p>
+                            <textarea id="proxy-list" placeholder="np. 127.0.0.1:1080&#10;192.168.1.1:1080:login:haslo" style="width: 100%; height: 120px; font-family: monospace; background: var(--bg-input); border: 1px solid rgba(255,255,255,0.1); color: var(--text-primary); border-radius: 8px; padding: 10px; resize: vertical;"></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="config-section">
+                        <h3>🤖 BOTY (MAX 1000)</h3>
+                        <div id="bot-slots-container"></div>
+                        <button class="add-bot-btn" id="add-bot-btn">➕ DODAJ NOWE KONTO</button>
+                        <button class="add-bot-btn" id="randomize-nicks-btn" onclick="openGeneratorModal()" style="background: linear-gradient(135deg, #00b0ff 0%, #0088ff 100%); color: #fff;">🎲 GENERATOR KONT</button>
+                        <button class="add-bot-btn" id="clear-all-accounts-btn" onclick="clearAllAccounts()" style="background: linear-gradient(135deg, #ff4444 0%, #cc0000 100%); color: #fff;">🗑️ USUŃ WSZYSTKIE KONTA</button>
+                    </div>
+                </div>
+
+                <!-- TAB: AUTOMATION -->
+                <div class="tab-panel" id="tab-automation">
+                    <h2>⚙️ AUTOMATYZACJA</h2>
+                    
+                    <div class="config-section">
+                        <h3>⚙️ PODSTAWOWE USTAWIENIA</h3>
+                        <label>Opóźnienie wejścia (sekundy)</label>
+                        <p class="hint-text">
+                            ⏱️ Co ile sekund kolejny bot ma wchodzić na serwer
+                        </p>
+                        <input type="number" id="join-delay" value="5" min="1" max="60">
+
+                        <label>Opóźnienie komend (sekundy)</label>
+                        <p class="hint-text">
+                            ⏱️ Odstęp czasowy między botami przy wysyłaniu komendy do wszystkich
+                        </p>
+                        <input type="number" id="command-delay" value="10" min="0" max="300">
+
+                        <label>Tryb autoryzacji</label>
+                        <select id="auth-mode" style="width: 100%; padding: 12px; background: var(--bg-input); border: 1px solid rgba(255,255,255,0.1); color: var(--text-primary); border-radius: 8px; font-family: 'Outfit', sans-serif; font-size: 13px; margin-bottom: 12px;">
+                            <option value="smart" selected>Wykryj z czatu (smart)</option>
+                            <option value="register">Zawsze Rejestracja (/register)</option>
+                            <option value="login">Zawsze Logowanie (/login)</option>
+                        </select>
+
+                        <label>Komenda rejestracji</label>
+                        <p class="hint-text">
+                            Dostępne tagi: <code>{password}</code>, <code>{code}</code> (lub <code>{kod}</code>)<br>
+                            Przykład: <code>/register {password} {password} {code}</code>
+                        </p>
+                        <input type="text" id="register-command" value="/register {password} {password} {code}" placeholder="np. /register {password} {password} {code}" style="margin-bottom: 12px;">
+
+                        <label>Komenda logowania</label>
+                        <p class="hint-text">
+                            ℹ️ Użyj <code>{password}</code> w miejscu hasła.<br>
+                            Przykład: <code>/login {password}</code>
+                        </p>
+                        <input type="text" id="login-command" value="/login {password}" placeholder="np. /login {password}">
+                        
+                        <div class="toggle-container">
+                            <span class="toggle-label">Auto-Rejoin po wywaleniu</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="auto-rejoin-toggle" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="advanced-option" style="margin-top: 10px;">
+                            <label>Opóźnienie Auto-Rejoin (sekundy)</label>
+                            <input type="number" id="auto-rejoin-delay" min="1" max="3600" value="10">
+                        </div>
+                    </div>
+
+                    <div class="config-section">
+                        <h3>🧱 OMINIĘCIE CAPTCHA (BLOKI)</h3>
+                        
+                        <div class="toggle-container">
+                            <span class="toggle-label">Włącz automatyczny dekoder bloków</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="captcha-enabled" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="advanced-option" style="margin-top: 12px;">
+                            <label>Liczba skoków przed skanowaniem</label>
+                            <p class="hint-text">
+                                🦘 Ile razy bot skoczy przed skanowaniem bloków (wybierz 0 aby wyłączyć skakanie)
+                            </p>
+                            <input type="number" id="captcha-jumps" value="3" min="0" max="50">
+                        </div>
+
+                        <div class="advanced-option" style="margin-top: 12px;">
+                            <label>Długość kodu CAPTCHA (ilość cyfr)</label>
+                            <input type="number" id="captcha-code-length" value="3" min="1" max="10">
+                        </div>
+
+                        <div class="advanced-option" style="margin-top: 12px;">
+                            <label>Nazwy bloków CAPTCHA (oddzielone przecinkami)</label>
+                            <input type="text" id="captcha-blocks" value="white_concrete,orange_concrete,magenta_concrete,light_blue_concrete,yellow_concrete,lime_concrete,pink_concrete,gray_concrete,light_gray_concrete,cyan_concrete,purple_concrete,blue_concrete,brown_concrete,green_concrete,red_concrete,black_concrete,white_wool,orange_wool,magenta_wool,light_blue_wool,yellow_wool,lime_wool,pink_wool,gray_wool,light_gray_wool,cyan_wool,purple_wool,blue_wool,brown_wool,green_wool,red_wool,black_wool,white_terracotta,orange_terracotta,magenta_terracotta,light_blue_terracotta,yellow_terracotta,lime_terracotta,pink_terracotta,gray_terracotta,light_gray_terracotta,cyan_terracotta,purple_terracotta,blue_terracotta,brown_terracotta,green_terracotta,red_terracotta,black_terracotta,white_stained_glass,orange_stained_glass,magenta_stained_glass,light_blue_stained_glass,yellow_stained_glass,lime_stained_glass,pink_stained_glass,gray_stained_glass,light_gray_stained_glass,cyan_stained_glass,purple_stained_glass,blue_stained_glass,brown_stained_glass,green_stained_glass,red_stained_glass,black_stained_glass,obsidian,coal_block,iron_block,gold_block,diamond_block,emerald_block,lapis_block,redstone_block,netherite_block,crying_obsidian,basalt,blackstone,ancient_debris,stone,cobblestone,smooth_stone,stone_bricks,deepslate,cobbled_deepslate,andesite,diorite,granite,gravel,oak_planks">
+                        </div>
+                    </div>
+
+
+
+                    <div class="config-section">
+                        <h3>🚶 CHODZENIE PO WEJŚCIU (W KLOCKACH)</h3>
+                        
+                        <div class="toggle-container">
+                            <span class="toggle-label">Włącz ruch po wejściu</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="walk-blocks-enabled">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="advanced-option">
+                            <label>Do przodu (kratek)</label>
+                            <input type="number" id="walk-forward-blocks" min="0" max="1000" value="0">
+                            
+                            <label>Do tyłu (kratek)</label>
+                            <input type="number" id="walk-back-blocks" min="0" max="1000" value="0">
+                            
+                            <label>W lewo (kratek)</label>
+                            <input type="number" id="walk-left-blocks" min="0" max="1000" value="0">
+                            
+                            <label>W prawo (kratek)</label>
+                            <input type="number" id="walk-right-blocks" min="0" max="1000" value="0">
+                        </div>
+                    </div>
+
+                    <div class="config-section">
+                        <h3>🎮 SYSTEM WYBORU TRYBU</h3>
+                        
+                        <div class="toggle-container">
+                            <span class="toggle-label">Włącz wybór trybu</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="mode-selector-enabled">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="advanced-option">
+                            <label>Slot itemu w eq (hotbar 1-9)</label>
+                            <input type="number" id="mode-item-slot" min="1" max="9" value="1">
+                        </div>
+
+                        <div class="advanced-option">
+                            <label>Przycisk kliknięcia</label>
+                            <div class="radio-group">
+                                <div class="radio-option">
+                                    <input type="radio" id="click-right" name="click-button" value="right" checked>
+                                    <label for="click-right">PRAWY (PPM)</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" id="click-left" name="click-button" value="left">
+                                    <label for="click-left">LEWY (LPM)</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="advanced-option">
+                            <label>Slot w otwartym GUI do kliknięcia (0-53)</label>
+                            <input type="text" id="mode-gui-slot" placeholder="np. 13">
+                        </div>
+
+                        <div class="config-section" style="margin-top: 20px;">
+                            <h3>📢 DISCORD WEBHOOK</h3>
+                            <p class="hint-text">
+                                Wklej link do Webhooka Discorda. Informacje o statusie kont (online, kasa na scoreboardzie, klucze w ekwipunku) będą wysyłane co 3 minuty.
+                            </p>
+
+                            <div class="toggle-container" style="margin-top: 15px;">
+                                <span class="toggle-label">Włącz raportowanie Webhook</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="webhook-enabled">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+
+                            <label style="margin-top: 15px; display: block;">URL Webhooka Discord</label>
+                            <input type="text" id="webhook-url" placeholder="https://discord.com/api/webhooks/..." style="width: 100%; margin-bottom: 15px;" />
+
+                            <label style="display: block;">Tryb raportowania</label>
+                            <select id="webhook-mode" style="width: 100%; padding: 10px; background: var(--bg-input); border: 1px solid rgba(255, 255, 255, 0.15); color: var(--text-primary); border-radius: 6px;">
+                                <option value="grouped">Wszystkie boty razem (zbiorczy raport)</option>
+                                <option value="individual">Każdy bot osobno (indywidualne wiadomości)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <!-- TAB: MIMIC -->
+                <div class="tab-panel" id="tab-mimic">
+                    <h2>👥 MIMIC / PODĄŻANIE</h2>
+                    
+                    <div class="config-section">
+                        <h3>👑 ZEWNĘTRZNY LIDER (NORMALNY GRACZ)</h3>
+                        <label>Nick gracza do naśladowania (z gry)</label>
+                        <p class="hint-text">
+                            👤 Wpisz nick gracza grającego na normalnym Minecraftcie. Boty będą za nim podążać, logować jego ruchy i je powtarzać.
+                        </p>
+                        <div style="display: flex; gap: 10px; margin-top: 10px;">
+                            <input type="text" id="external-leader-name" placeholder="np. Szczur" style="margin-bottom: 0; flex: 1;">
+                            <button id="set-external-leader-btn" onclick="setExternalLeader()" style="margin-bottom: 0; width: auto; padding: 10px 20px; font-size: 13px;">✓ USTAW</button>
+                        </div>
+                    </div>
+
+                    <div class="config-section">
+                        <h3>👥 SYSTEM PODĄŻANIA I KOPIOWANIA</h3>
+                        <p class="hint-text">
+                            Konfiguracja zachowania botów podążających za Liderem.
+                        </p>
+                        
+                        <div class="toggle-container">
+                            <span class="toggle-label">Kopiuj kliknięcia w NPC</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="mimic-npc" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="toggle-container">
+                            <span class="toggle-label">Kopiuj kliknięcia w GUI</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="mimic-gui" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="toggle-container">
+                            <span class="toggle-label">Kopiuj LPM/PPM (używanie przedmiotów)</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="mimic-use" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="toggle-container">
+                            <span class="toggle-label">Kopiuj wyrzucanie przedmiotów (toss)</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="mimic-drop" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <!-- TAB: TERMINAL -->
+                <div class="tab-panel" id="tab-terminal">
+                    <h2>💻 KONSOLA I NARZĘDZIA</h2>
+                    
+                    <div class="config-section">
+                        <h3>🎥 PRISMARINE VIEWER</h3>
+                        
+                        <div class="toggle-container">
+                            <span class="toggle-label">🌐 GLOBALNY VIEWER WŁĄCZONY</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="viewer-global-toggle">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <p class="hint-text" style="margin-top: 10px;">
+                            💡 🟢 <strong>ON</strong> - Viewer dostępny (szczegóły bota)<br>
+                            🔴 <strong>OFF</strong> - Viewer wyłączony (oszczędność RAM/CPU)
+                        </p>
+                    </div>
+
+                    <div class="terminal-container">
+                        <div class="terminal-title">💻 GLOBALNY TERMINAL</div>
+                        
+                        <div class="terminal-help">
+                            <strong>📋 KOMENDY TERMINALA:</strong><br>
+                            <br>
+                            <strong>🗺️ RUCH:</strong><br>
+                            • <code>/idz X Y Z</code> - idź na koordynaty<br>
+                            • <code>/idz X Y Z lpm/ppm</code> - idź + klik LPM/PPM (bez zmiany slotu)<br>
+                            • <code>/idz X Y Z slot lpm/ppm</code> - idź + slot (1-9) + klik LPM/PPM<br>
+                            • <code>/przod 5</code>, <code>/tyl 3</code>, <code>/lewo 2</code>, <code>/prawo 4</code> - ruch w kierunku (sekundy)<br>
+                            • <code>/stop</code> - zatrzymaj ruch natychmiast<br>
+                            <br>
+                            <strong>⛏️ KOPANIE I FORMACJA:</strong><br>
+                            • <code>/linia pod</code> - ustaw boty w linii, każdy kopie blok pod sobą<br>
+                            • <code>/linia przed</code> - ustaw boty w linii, każdy kopie blok przed sobą<br>
+                            <br>
+                            <strong>🖱️ KLIKNIĘCIA I SLOTY:</strong><br>
+                            • <code>/lpm</code> lub <code>/klik lpm</code> - kliknięcie lewym przyciskiem myszy<br>
+                            • <code>/ppm</code> lub <code>/klik ppm</code> - kliknięcie prawym przyciskiem myszy<br>
+                            • <code>/slot 3</code> - zmień slot (1-9)<br>
+                            • <code>/drop</code> - wyrzuć trzymany przedmiot<br>
+                            • <code>/hook</code> lub <code>/triple_hook</code> - użyj/wyrzuć triple_hook przed siebie<br>
+                            <br>
+                            <strong>🪟 GUI:</strong><br>
+                            • <code>/gui</code> - aktywuj GUI Master (podgląd otwartych okien GUI)<br>
+                            • <code>/kliknij 13</code> - kliknij slot w otwartym GUI (0-53)<br>
+                            <br>
+                            <strong>⚙️ INNE:</strong><br>
+                            • <code>/tryb</code> - ponownie uruchom tryb automatyczny (mode selector)<br>
+                            • <code>/say tekst</code> - wyślij wiadomość na czacie<br>
+                            • <code>//komenda</code> - wyślij komendę serwerową (np. <code>//spawn</code>)<br>
+                            • ⬆️⬇️ - historia komend<br>
+                            <br>
+                            <strong>💡 WSKAZÓWKI:</strong><br>
+                            • AutoTool - boty automatycznie zmieniają narzędzie przy kopaniu<br>
+                            • Opóźnienie komend = 0 → wszystkie boty działają jednocześnie<br>
+                            • Opóźnienie komend można zmieniać na żywo w zakładce ZAAWANSOWANE
+                        </div>
+
+                        <div class="terminal-output" id="terminal-output">
+                            <div class="terminal-line">
+                                <span class="terminal-prompt">SYSTEM:</span>
+                                <span class="terminal-command">Terminal gotowy. Wpisz komendę poniżej.</span>
+                            </div>
+                        </div>
+
+                        <div class="terminal-input-container">
+                            <input type="text" 
+                                   class="terminal-input" 
+                                   id="terminal-input" 
+                                   placeholder="Wpisz komendę (np. /gui, /kliknij 13)..." 
+                                   onkeypress="if(event.key==='Enter') sendTerminalCommand()">
+                            <button class="terminal-send-btn" onclick="sendTerminalCommand()">Wyślij</button>
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <!-- TAB: PROFILES -->
+                <div class="tab-panel" id="tab-profiles">
+                    <h2>📂 ZAPISANE PROFILE</h2>
+                    
+                    <div class="config-section">
+                        <h3>📁 ZARZĄDZANIE PROFILAMI</h3>
+                        
+                        <label>Aktywny profil</label>
+                        <select id="profile-select" style="width: 100%; margin-bottom: 15px;" onchange="switchProfile(this.value)">
+                            <option value="default">Domyślny</option>
+                        </select>
+                        
+                        <label>Nazwa nowego profilu</label>
+                        <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                            <input type="text" id="new-profile-name" placeholder="np. Serwer2" style="margin-bottom: 0; flex: 1;">
+                            <button onclick="createNewProfile()" style="margin-bottom: 0; width: auto; padding: 10px 20px; font-size: 13px;">➕ STWÓRZ</button>
+                        </div>
+                        
+                        <button onclick="deleteCurrentProfile()" style="background: linear-gradient(135deg, #ff4444 0%, #cc0000 100%); margin-top: 15px;">🗑️ USUŃ AKTYWNY PROFIL</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Fixed bottom action buttons (Start/Stop) -->
+            <div class="sidebar-actions-fixed">
+                <button id="start-bots-btn" class="action-btn-main">🚀 URUCHOM BOTY</button>
+                <button id="stop-all-btn" class="action-btn-main btn-stop">🛑 ZATRZYMAJ WSZYSTKIE</button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="header">
+                <h1>Panel Sterowania</h1>
+            </div>
+            
+            <div class="bot-grid" id="bot-grid"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="generator-modal">
+        <div class="modal-content" style="max-width: 500px; height: auto; min-height: 350px;">
+            <div class="modal-header">
+                <div class="modal-title" style="font-size: 24px;">🎲 GENERATOR BOTÓW</div>
+                <button class="modal-close-btn" onclick="closeGeneratorModal()" style="width: 35px; height: 35px; font-size: 20px;">✕</button>
+            </div>
+            <div style="padding: 10px 0;">
+                <label>Prefix nicku</label>
+                <input type="text" id="gen-prefix" value="SzczurXs" placeholder="np. SzczurXs">
+
+                <label>Ilość botów</label>
+                <input type="number" id="gen-count" value="10" min="1" max="1000">
+
+                <label>Hasło (opcjonalne)</label>
+                <input type="text" id="gen-password" value="" placeholder="np. Haslo123 (zostaw puste jeśli brak)">
+
+                <div class="toggle-container" style="margin-top: 15px; margin-bottom: 15px;">
+                    <span class="toggle-label" style="font-weight: bold; color: var(--text-primary);">Dodaj do obecnej listy (nie usuwaj starych)</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="gen-append" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <button id="submit-generator-btn" onclick="generateBotsFromModal()" style="margin-top: 5px;">✓ GENERUJ BOTY</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="bot-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title" id="modal-bot-name">BOT</div>
+                <button class="modal-close-btn" onclick="closeModal()">✕</button>
+            </div>
+
+            <div class="modal-info-row">
+                <div class="modal-info-box">
+                    <div class="modal-info-label">Status</div>
+                    <div class="modal-info-value" id="modal-status">-</div>
+                </div>
+                <div class="modal-info-box">
+                    <div class="modal-info-label">Połączenia</div>
+                    <div class="modal-info-value" id="modal-connections">0</div>
+                </div>
+                <div class="modal-info-box">
+                    <div class="modal-info-label">Wiadomości</div>
+                    <div class="modal-info-value" id="modal-messages">0</div>
+                </div>
+                <div class="modal-info-box">
+                    <div class="modal-info-label">Viewer Port</div>
+                    <div class="modal-info-value" id="modal-viewer-port">-</div>
+                </div>
+            </div>
+
+            <div class="modal-viewer-section">
+                <div class="modal-viewer-title">PRISMARINE VIEWER</div>
+                <div class="modal-viewer-controls">
+                    <button class="modal-viewer-btn" id="modal-open-viewer" onclick="openViewerFromModal()">
+                        🎮 OTWÓRZ W PRZEGLĄDARCE
+                    </button>
+                    <button class="modal-viewer-btn copy" onclick="copyViewerUrl()">
+                        📋 KOPIUJ URL
+                    </button>
+                    <button class="modal-viewer-btn" id="modal-set-leader" onclick="setAsLeaderFromModal()" style="background: linear-gradient(135deg, #ffb300 0%, #ff8f00 100%); color: #000; font-weight: bold;">
+                        👑 USTAW JAKO LIDER
+                    </button>
+                </div>
+                <iframe id="modal-viewer-iframe" style="width: 100%; height: 250px; border: 2px solid var(--border-accent); display: none; margin-top: 10px; border-radius: 8px; background: #000;" src=""></iframe>
+            </div>
+
+            <!-- RĘCZNA CAPTCHA (widoczne tylko, gdy bot wymaga kodu) -->
+            <div class="modal-captcha-section" id="modal-captcha-section" style="display: none; margin-top: 15px; padding: 15px; background: rgba(255, 42, 95, 0.08); border: 2px dashed rgba(255, 42, 95, 0.4); border-radius: 8px;">
+                <div style="color: #ff2a5f; font-weight: bold; font-size: 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+                    ⚠️ WYMAGANA WERYFIKACJA CAPTCHA (KOD Z BLOKÓW)
+                </div>
+                <p class="hint-text" style="margin-bottom: 12px; font-size: 12px;">
+                    Użyj poniższego zrzutu bloków z oczu bota, aby wpisać i zatwierdzić kod:
+                </p>
+                <div style="display: flex; gap: 15px; align-items: center; justify-content: center; flex-wrap: wrap;">
+                    <img id="modal-captcha-image" src="" style="max-height: 120px; border: 2px solid var(--border-accent); border-radius: 6px; background: #000; padding: 5px;">
+                    <div style="display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 150px;">
+                        <input type="text" id="modal-captcha-input" placeholder="Wpisz odczytany kod..." style="padding: 10px; font-family: monospace; font-size: 16px; letter-spacing: 2px; text-align: center; border-radius: 6px; background: var(--bg-input); border: 1px solid rgba(255,255,255,0.15); color: var(--text-primary); margin-bottom: 0;" onkeypress="if(event.key==='Enter') submitManualCaptcha()">
+                        <button onclick="submitManualCaptcha()" style="background: linear-gradient(135deg, #ff2a5f 0%, #c40030 100%); color: #fff; font-weight: bold; padding: 10px; border-radius: 6px; border: none; cursor: pointer; transition: all 0.2s;">✓ ZATWIERDŹ KOD</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-console-section">
+                <div class="modal-console-header">
+                    <div class="modal-console-title">📋 LOGI BOTA</div>
+                    <button class="modal-copy-logs-btn" onclick="copyBotLogs()">
+                        📋 KOPIUJ WSZYSTKIE LOGI
+                    </button>
+                </div>
+                <div class="modal-console" id="modal-console">
+                    Ładowanie logów...
+                </div>
+            </div>
+
+            <div class="modal-chat-section">
+                <input type="text" class="modal-chat-input" id="modal-chat-input" 
+                       placeholder="Wpisz wiadomość lub komendę (np. /przod 3)..." 
+                       onkeypress="if(event.key==='Enter') sendModalChat()">
+                <button class="modal-chat-send" onclick="sendModalChat()">📤 WYŚLIJ</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">✓ Akcja wykonana!</div>
+
+    <script>
+        let ipcRenderer, clipboard, Convert;
+        let isBrowser = false;
+
+        if (typeof require !== 'undefined') {
+            try {
+                const electron = require('electron');
+                ipcRenderer = electron.ipcRenderer;
+                clipboard = electron.clipboard;
+                Convert = require('ansi-to-html');
+            } catch (e) {
+                isBrowser = true;
+            }
+        } else {
+            isBrowser = true;
+        }
+
+        if (isBrowser) {
+            // Polyfill for ansi-to-html in browser
+            Convert = class {
+                constructor(opts) {
+                    this.opts = opts || {};
+                }
+                toHtml(text) {
+                    let html = text
+                        .replace(/&/g, '&amp;')
+                        .replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;');
+                    html = html.replace(/\x1b\[0m/g, '</span>');
+                    const ansiColors = {
+                        '30': 'black', '31': 'red', '32': 'green', '33': 'yellow',
+                        '34': 'blue', '35': 'magenta', '36': 'cyan', '37': 'white',
+                        '90': 'gray', '91': 'lightred', '92': 'lightgreen', '93': 'lightyellow',
+                        '94': 'lightblue', '95': 'lightmagenta', '96': 'lightcyan', '97': 'white',
+                        '39': '#d4a5ff'
+                    };
+                    for (const [code, color] of Object.entries(ansiColors)) {
+                        const regex = new RegExp(`\\x1b\\[${code}m`, 'g');
+                        html = html.replace(regex, `<span style="color: ${color}">`);
+                    }
+                    html = html.replace(/\x1b\[1m/g, '<span style="font-weight: bold">');
+                    html = html.replace(/\x1b\[38;5;(\d+)m/g, (match, p1) => {
+                        return `<span style="color: var(--color-ansi-${p1}, #fff)">`;
+                    });
+                    return html;
+                }
+            };
+
+            // Clipboard fallback
+            clipboard = {
+                writeText: (text) => {
+                    navigator.clipboard.writeText(text).catch(err => {
+                        console.error('Failed to copy text: ', err);
+                    });
+                }
+            };
+
+            // WebSocket IPC bridge setup
+            const wsScheme = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${wsScheme}//${window.location.host}`;
+            const ws = new WebSocket(wsUrl);
+
+            const listeners = {};
+
+            ipcRenderer = {
+                send: (channel, data) => {
+                    if (ws.readyState === WebSocket.OPEN) {
+                        ws.send(JSON.stringify({ channel, data }));
+                    } else {
+                        console.warn(`WebSocket not open. Cannot send message to ${channel}`);
+                    }
+                },
+                on: (channel, callback) => {
+                    if (!listeners[channel]) {
+                        listeners[channel] = [];
+                    }
+                    listeners[channel].push(callback);
+                }
+            };
+
+            ws.onmessage = (event) => {
+                try {
+                    const { channel, data } = JSON.parse(event.data);
+                    if (channel === 'auth-success') {
+                        console.log('Successfully authenticated as ' + data.username);
+                        document.getElementById('login-overlay').style.display = 'none';
+                        const container = document.querySelector('.container');
+                        if (container) {
+                            container.style.opacity = '1';
+                            container.style.pointerEvents = 'auto';
+                        }
+                        showToast(`✓ Zalogowano jako: ${data.username}`);
+                    } else if (channel === 'auth-failed') {
+                        console.warn('Auth failed:', data.error);
+                        localStorage.removeItem('vps_session_token');
+                        localStorage.removeItem('vps_username');
+                        document.getElementById('login-overlay').style.display = 'flex';
+                        const container = document.querySelector('.container');
+                        if (container) {
+                            container.style.opacity = '0';
+                            container.style.pointerEvents = 'none';
+                        }
+                        showToast('❌ Sesja wygasła. Zaloguj się ponownie.');
+                    }
+                    if (listeners[channel]) {
+                        listeners[channel].forEach(cb => cb(null, data));
+                    }
+                } catch (e) {
+                    console.error('Error handling WS message:', e);
+                }
+            };
+
+            ws.onopen = () => {
+                console.log('Connected to VPS WebSocket server');
+                const savedToken = localStorage.getItem('vps_session_token');
+                if (savedToken) {
+                    ws.send(JSON.stringify({ channel: 'auth', data: { token: savedToken } }));
+                } else {
+                    document.getElementById('login-overlay').style.display = 'flex';
+                }
+            };
+
+            ws.onclose = () => {
+                console.warn('Disconnected from VPS WebSocket server. Reconnecting...');
+                setTimeout(() => {
+                    window.location.reload();
+                }, 3000);
+            };
+
+            // Hide UI by default until logged in
+            document.addEventListener('DOMContentLoaded', () => {
+                const container = document.querySelector('.container');
+                if (container) {
+                    container.style.opacity = '0';
+                    container.style.pointerEvents = 'none';
+                    container.style.transition = 'opacity 0.3s ease';
+                }
+                const savedToken = localStorage.getItem('vps_session_token');
+                if (!savedToken) {
+                    document.getElementById('login-overlay').style.display = 'flex';
+                }
+            });
+        }
+
+        let isRegisterMode = false;
+
+        function toggleRegisterMode() {
+            isRegisterMode = !isRegisterMode;
+            const title = document.getElementById('login-title');
+            const subtitle = document.getElementById('login-subtitle');
+            const btn = document.getElementById('login-btn');
+            const switchText = document.getElementById('login-switch-text');
+            const switchLink = document.getElementById('login-switch-link');
+            const errDiv = document.getElementById('login-error');
+            
+            errDiv.style.display = 'none';
+            
+            if (isRegisterMode) {
+                title.textContent = 'REJESTRACJA KONT';
+                subtitle.textContent = 'Utwórz własny profil na VPS';
+                btn.textContent = '✓ ZAREJESTRUJ SIĘ';
+                switchText.textContent = 'Masz już konto?';
+                switchLink.textContent = 'Zaloguj się';
+            } else {
+                title.textContent = 'SZEFY BOT MANAGER';
+                subtitle.textContent = 'Zaloguj się lub utwórz konto VPS';
+                btn.textContent = '✓ ZALOGUJ SIĘ';
+                switchText.textContent = 'Nie masz konta?';
+                switchLink.textContent = 'Zarejestruj się';
+            }
+        }
+
+        async function handleLogin() {
+            const usernameInput = document.getElementById('login-username');
+            const passwordInput = document.getElementById('login-password');
+            const errDiv = document.getElementById('login-error');
+            
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value;
+            
+            if (!username || !password) {
+                errDiv.textContent = 'Wpisz login i hasło.';
+                errDiv.style.display = 'block';
+                return;
+            }
+            
+            errDiv.style.display = 'none';
+            
+            const endpoint = isRegisterMode ? '/api/register' : '/api/login';
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const result = await response.json();
+                if (!response.ok) {
+                    throw new Error(result.error || 'Wystąpił błąd podczas autoryzacji.');
+                }
+                
+                if (isRegisterMode) {
+                    showToast('✓ Konto zarejestrowane! Zaloguj się teraz.');
+                    toggleRegisterMode();
+                    passwordInput.value = '';
+                } else {
+                    localStorage.setItem('vps_session_token', result.token);
+                    localStorage.setItem('vps_username', result.username);
+                    window.location.reload();
+                }
+            } catch (err) {
+                errDiv.textContent = err.message;
+                errDiv.style.display = 'block';
+            }
+        }
+
+        const convert = new Convert({ fg: '#d4a5ff', bg: '#000' });
+
+        const botData = new Map();
+        let botSlotCount = 4;
+        const MAX_BOTS = 1000;
+        let currentModalBot = null;
+        let terminalHistory = [];
+        let licenseValid = true;
+
+        let savedProfiles = {
+            default: {
+                accounts: [],
+                serverConfig: {},
+                joinDelay: 5,
+                commandDelay: 10,
+                webhookConfig: {}
+            }
+        };
+        let activeProfile = 'default';
+
+        let guiListening = false;
+        let lastGuiBot = null;
+        let lastGuiSlots = [];
+
+        const botGrid = document.getElementById('bot-grid');
+        const slotsContainer = document.getElementById('bot-slots-container');
+        const terminalOutput = document.getElementById('terminal-output');
+        const terminalInput = document.getElementById('terminal-input');
+        const licenseModal = document.getElementById('license-modal');
+        const blockedOverlay = document.getElementById('blocked-overlay');
+
+        // === CONFIG LOADING ===
+                ipcRenderer.on('load-saved-config', (event, config) => {
+            console.log('📂 Ładowanie zapisanej konfiguracji:', config);
+            
+            if (config && config.profiles) {
+                savedProfiles = config.profiles;
+                activeProfile = config.activeProfile || 'default';
+            } else if (config) {
+                // Wrapper dla starej pojedynczej konfiguracji
+                savedProfiles = {
+                    default: {
+                        accounts: config.accounts || [],
+                        serverConfig: config.serverConfig || {},
+                        joinDelay: config.joinDelay || 5,
+                        commandDelay: config.commandDelay || 10,
+                        webhookConfig: config.webhookConfig || {}
+                    }
+                };
+                activeProfile = 'default';
+            } else {
+                // Brak zapisanego pliku konfiguracji
+                savedProfiles = {
+                    default: {
+                        accounts: [],
+                        serverConfig: {
+                            host: 'szefy.pl',
+                            port: 25565,
+                            version: '1.21.1',
+                            authMode: 'smart',
+                            registerCommand: '/register {password} {password} {code}',
+                            loginCommand: '/login {password}',
+                            autoRejoin: true,
+                            autoRejoinDelay: 10,
+                            requiresTxt: false,
+                            captcha: { enabled: true, blockTypes: [] }
+                        },
+                        joinDelay: 5,
+                        commandDelay: 10,
+                        webhookConfig: { enabled: false, url: '', mode: 'grouped' }
+                    }
+                };
+                activeProfile = 'default';
+            }
+            
+            updateProfileDropdown();
+            loadProfileData(activeProfile);
+            showToast('📂 Konfiguracja załadowana!');
+        });
+
+        function updateProfileDropdown() {
+            const select = document.getElementById('profile-select');
+            select.innerHTML = '';
+            for (const name of Object.keys(savedProfiles)) {
+                const opt = document.createElement('option');
+                opt.value = name;
+                opt.textContent = name;
+                if (name === activeProfile) {
+                    opt.selected = true;
+                }
+                select.appendChild(opt);
+            }
+        }
+
+        function loadProfileData(name) {
+            const profile = savedProfiles[name];
+            if (!profile) return;
+            
+            // Webhook
+            if (profile.webhookConfig) {
+                document.getElementById('webhook-enabled').checked = profile.webhookConfig.enabled || false;
+                document.getElementById('webhook-url').value = profile.webhookConfig.url || '';
+                document.getElementById('webhook-mode').value = profile.webhookConfig.mode || 'grouped';
+            }
+            
+            // Serwer
+            if (profile.serverConfig) {
+                document.getElementById('server-host').value = profile.serverConfig.host || 'szefy.pl';
+                document.getElementById('server-port').value = profile.serverConfig.port || 25565;
+                document.getElementById('server-version').value = profile.serverConfig.version || '1.21.1';
+                document.getElementById('requires-txt-toggle').checked = profile.serverConfig.requiresTxt || false;
+                
+                document.getElementById('auth-mode').value = profile.serverConfig.authMode || 'smart';
+                document.getElementById('register-command').value = profile.serverConfig.registerCommand || '/register {password} {password} {code}';
+                document.getElementById('login-command').value = profile.serverConfig.loginCommand || '/login {password}';
+                document.getElementById('auto-rejoin-toggle').checked = profile.serverConfig.autoRejoin !== false;
+                document.getElementById('auto-rejoin-delay').value = profile.serverConfig.autoRejoinDelay || 10;
+
+                // Captcha
+                if (profile.serverConfig.captcha) {
+                    document.getElementById('captcha-enabled').checked = profile.serverConfig.captcha.enabled !== false;
+                    document.getElementById('captcha-blocks').value = profile.serverConfig.captcha.blockTypes ? profile.serverConfig.captcha.blockTypes.join(',') : 'white_concrete,orange_concrete,magenta_concrete,light_blue_concrete,yellow_concrete,lime_concrete,pink_concrete,gray_concrete,light_gray_concrete,cyan_concrete,purple_concrete,blue_concrete,brown_concrete,green_concrete,red_concrete,black_concrete,white_wool,orange_wool,magenta_wool,light_blue_wool,yellow_wool,lime_wool,pink_wool,gray_wool,light_gray_wool,cyan_wool,purple_wool,blue_wool,brown_wool,green_wool,red_wool,black_wool,white_terracotta,orange_terracotta,magenta_terracotta,light_blue_terracotta,yellow_terracotta,lime_terracotta,pink_terracotta,gray_terracotta,light_gray_terracotta,cyan_terracotta,purple_terracotta,blue_terracotta,brown_terracotta,green_terracotta,red_terracotta,black_terracotta,white_stained_glass,orange_stained_glass,magenta_stained_glass,light_blue_stained_glass,yellow_stained_glass,lime_stained_glass,pink_stained_glass,gray_stained_glass,light_gray_stained_glass,cyan_stained_glass,purple_stained_glass,blue_stained_glass,brown_stained_glass,green_stained_glass,red_stained_glass,black_stained_glass,obsidian,coal_block,iron_block,gold_block,diamond_block,emerald_block,lapis_block,redstone_block,netherite_block,crying_obsidian,basalt,blackstone,ancient_debris';
+                    document.getElementById('captcha-ai-provider').value = profile.serverConfig.captcha.aiProvider || 'ollama';
+                    document.getElementById('captcha-gemini-key').value = profile.serverConfig.captcha.geminiApiKey || '';
+                    document.getElementById('captcha-openai-key').value = profile.serverConfig.captcha.openaiApiKey || '';
+                    document.getElementById('captcha-ollama-url').value = profile.serverConfig.captcha.ollamaUrl || 'http://localhost:11434';
+                    document.getElementById('captcha-ollama-model').value = profile.serverConfig.captcha.ollamaModel || 'llava';
+                    document.getElementById('captcha-code-length').value = profile.serverConfig.captcha.codeLength || 3;
+                    document.getElementById('captcha-jumps').value = profile.serverConfig.captcha.jumpsBeforeScan !== undefined ? profile.serverConfig.captcha.jumpsBeforeScan : 3;
+                }
+                
+                // Proxy
+                document.getElementById('proxy-enabled').checked = profile.serverConfig.useProxy || false;
+                document.getElementById('proxy-list').value = profile.serverConfig.proxies ? profile.serverConfig.proxies.join('\n') : '';
+                
+                // Mode Selector
+                if (profile.serverConfig.modeSelector) {
+                    document.getElementById('mode-selector-enabled').checked = profile.serverConfig.modeSelector.enabled || false;
+                    document.getElementById('mode-item-slot').value = profile.serverConfig.modeSelector.itemSlot !== null ? profile.serverConfig.modeSelector.itemSlot : 1;
+                    
+                    const clickButton = profile.serverConfig.modeSelector.clickButton || 'right';
+                    document.getElementById(clickButton === 'right' ? 'click-right' : 'click-left').checked = true;
+                    
+                    document.getElementById('mode-gui-slot').value = profile.serverConfig.modeSelector.guiSlot || '';
+
+                    document.getElementById('walk-blocks-enabled').checked = profile.serverConfig.modeSelector.walkBlocksEnabled || false;
+                    document.getElementById('walk-forward-blocks').value = profile.serverConfig.modeSelector.walkForwardBlocks || 0;
+                    document.getElementById('walk-back-blocks').value = profile.serverConfig.modeSelector.walkBackBlocks || 0;
+                    document.getElementById('walk-left-blocks').value = profile.serverConfig.modeSelector.walkLeftBlocks || 0;
+                    document.getElementById('walk-right-blocks').value = profile.serverConfig.modeSelector.walkRightBlocks || 0;
+
+                    document.getElementById('mimic-npc').checked = profile.serverConfig.modeSelector.mimicNpc !== false;
+                    document.getElementById('mimic-gui').checked = profile.serverConfig.modeSelector.mimicGui !== false;
+                    document.getElementById('mimic-use').checked = profile.serverConfig.modeSelector.mimicUse !== false;
+                    document.getElementById('mimic-drop').checked = profile.serverConfig.modeSelector.mimicDrop !== false;
+                }
+            }
+            
+            // Join Delay
+            if (profile.joinDelay) {
+                document.getElementById('join-delay').value = profile.joinDelay;
+            }
+
+            // Command Delay
+            if (profile.commandDelay !== undefined) {
+                document.getElementById('command-delay').value = profile.commandDelay;
+            }
+            
+            // Boty
+            slotsContainer.innerHTML = '';
+            botSlotCount = 0;
+            if (profile.accounts && profile.accounts.length > 0) {
+                profile.accounts.forEach((account) => {
+                    botSlotCount++;
+                    const slot = createBotSlot(botSlotCount);
+                    slotsContainer.appendChild(slot);
+                    
+                    document.getElementById(`bot${botSlotCount}-nick`).value = account.username || '';
+                    document.getElementById(`bot${botSlotCount}-password`).value = account.password || '';
+                });
+            }
+        }
+
+        function createNewProfile() {
+            const input = document.getElementById('new-profile-name');
+            const name = input.value.trim();
+            if (!name) {
+                showToast('⚠️ Wpisz nazwę profilu!');
+                return;
+            }
+            if (savedProfiles[name]) {
+                showToast('⚠️ Profil o takiej nazwie już istnieje!');
+                return;
+            }
+            
+            // Kopiujemy aktualny profil jako bazę
+            savedProfiles[name] = JSON.parse(JSON.stringify(savedProfiles[activeProfile]));
+            activeProfile = name;
+            input.value = '';
+            
+            updateProfileDropdown();
+            saveAllConfigToDisk();
+            showToast(`📂 Utworzono i załadowano profil: ${name}`);
+        }
+
+        function switchProfile(name) {
+            if (!savedProfiles[name]) return;
+            activeProfile = name;
+            loadProfileData(name);
+            saveAllConfigToDisk();
+            showToast(`📂 Załadowano profil: ${name}`);
+        }
+
+        function deleteCurrentProfile() {
+            if (activeProfile === 'default') {
+                showToast('⚠️ Nie można usunąć domyślnego profilu!');
+                return;
+            }
+            if (!confirm(`Czy na pewno chcesz usunąć profil "${activeProfile}"?`)) return;
+            
+            delete savedProfiles[activeProfile];
+            activeProfile = 'default';
+            
+            updateProfileDropdown();
+            loadProfileData(activeProfile);
+            saveAllConfigToDisk();
+            showToast('🗑️ Profil usunięty!');
+        }
+
+        // === LICENSE FUNCTIONS ===
+        function showLicenseModal() {
+            licenseModal.classList.add('active');
+            document.getElementById('license-key-input').focus();
+        }
+
+        function hideLicenseModal() {
+            licenseModal.classList.remove('active');
+        }
+
+        function verifyLicense() {
+            const input = document.getElementById('license-key-input');
+            const btn = document.getElementById('license-verify-btn');
+            const status = document.getElementById('license-status');
+            const key = input.value.trim();
+
+            if (!key) {
+                showLicenseStatus('error', '❌ Wprowadź klucz licencyjny');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = '⏳ WERYFIKACJA...';
+            status.className = 'license-status';
+            status.style.display = 'none';
+
+            ipcRenderer.send('verify-license', key);
+        }
+
+        function showLicenseStatus(type, message) {
+            const status = document.getElementById('license-status');
+            status.className = `license-status ${type}`;
+            status.textContent = message;
+            status.style.display = 'block';
+        }
+
+        // IPC: License verified
+        ipcRenderer.on('license-verified', (event, result) => {
+            const btn = document.getElementById('license-verify-btn');
+            
+            if (result.success) {
+                licenseValid = true;
+                showLicenseStatus('success', '✅ LICENCJA ZAAKCEPTOWANA!');
+                
+                setTimeout(() => {
+                    hideLicenseModal();
+                    blockedOverlay.classList.remove('active');
+                    showToast('✅ Licencja zaakceptowana - program gotowy!');
+                }, 1500);
+            } else {
+                licenseValid = false;
+                
+                if (result.blocked) {
+                    showLicenseStatus('blocked', '🚫 LICENCJA ZABLOKOWANA - Skontaktuj się z administratorem');
+                } else {
+                    showLicenseStatus('error', `❌ ${result.error || 'Nieprawidłowy klucz'}`);
+                }
+                
+                btn.disabled = false;
+                btn.textContent = '✓ ZWERYFIKUJ LICENCJĘ';
+            }
+        });
+
+        // IPC: Show license prompt
+        ipcRenderer.on('show-license-prompt', () => {
+            licenseValid = false;
+            showLicenseModal();
+            blockedOverlay.classList.add('active');
+        });
+
+        // IPC: License expired
+        ipcRenderer.on('license-expired', () => {
+            licenseValid = false;
+            showLicenseModal();
+            blockedOverlay.classList.add('active');
+            showToast('⚠️ Licencja wygasła - wymagana ponowna weryfikacja');
+        });
+
+        // IPC: License required
+        ipcRenderer.on('license-required', (event, data) => {
+            showToast('🔒 ' + data.message);
+            showLicenseModal();
+        });
+
+        // IPC: License status
+        ipcRenderer.on('license-status', (event, data) => {
+            licenseValid = data.valid;
+            if (data.valid) {
+                blockedOverlay.classList.remove('active');
+                hideLicenseModal();
+            } else {
+                blockedOverlay.classList.add('active');
+            }
+        });
+
+        // Check license on startup
+        setTimeout(() => {
+            ipcRenderer.send('check-license-status');
+        }, 500);
+
+        // SYSTEM ZAKŁADEK
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', () => {
+                const tabId = button.dataset.tab;
+                
+                document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                
+                document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+                document.getElementById(`tab-${tabId}`).classList.add('active');
+            });
+        });
+
+        // BOT SLOTS
+        let passwordsVisible = false;
+
+        function createBotSlot(index) {
+            const slot = document.createElement('div');
+            slot.className = 'bot-slot';
+            slot.id = `bot-slot-${index}`;
+            slot.innerHTML = `
+                <div class="bot-slot-label">Bot ${index}</div>
+                <input type="text" id="bot${index}-nick" placeholder="Nick" />
+                <input type="${passwordsVisible ? 'text' : 'password'}" id="bot${index}-password" class="password-input" placeholder="Hasło" />
+            `;
+            return slot;
+        }
+
+        function togglePasswordVisibility() {
+            passwordsVisible = !passwordsVisible;
+            const passwordInputs = document.querySelectorAll('.password-input');
+            const toggleBtn = document.getElementById('toggle-passwords-btn');
+            
+            passwordInputs.forEach(input => {
+                input.type = passwordsVisible ? 'text' : 'password';
+            });
+            
+            if (passwordsVisible) {
+                toggleBtn.textContent = '🙈 UKRYJ HASŁA';
+                toggleBtn.style.background = 'linear-gradient(135deg, #ff9800 0%, #ff6b00 100%)';
+                showToast('👁️ Hasła widoczne');
+            } else {
+                toggleBtn.textContent = '👁️ POKAŻ HASŁA';
+                toggleBtn.style.background = 'linear-gradient(135deg, #00ff88 0%, #00cc66 100%)';
+                showToast('🙈 Hasła ukryte');
+            }
+        }
+
+        for (let i = 1; i <= botSlotCount; i++) {
+            slotsContainer.appendChild(createBotSlot(i));
+        }
+
+        // Dodaj przycisk toggle haseł
+        const togglePasswordsBtn = document.createElement('button');
+        togglePasswordsBtn.id = 'toggle-passwords-btn';
+        togglePasswordsBtn.className = 'add-bot-btn';
+        togglePasswordsBtn.textContent = '👁️ POKAŻ HASŁA';
+        togglePasswordsBtn.onclick = togglePasswordVisibility;
+        togglePasswordsBtn.style.marginBottom = '10px';
+        
+        const addBotBtn = document.getElementById('add-bot-btn');
+        addBotBtn.parentNode.insertBefore(togglePasswordsBtn, addBotBtn);
+
+        document.getElementById('add-bot-btn').addEventListener('click', () => {
+            if (botSlotCount >= MAX_BOTS) {
+                alert(`Maksymalna liczba botów to ${MAX_BOTS}!`);
+                return;
+            }
+            botSlotCount++;
+            slotsContainer.appendChild(createBotSlot(botSlotCount));
+            slotsContainer.parentElement.scrollTop = slotsContainer.parentElement.scrollHeight;
+            saveAllConfigToDisk();
+        });
+
+        // START BOTS
+        document.getElementById('start-bots-btn').addEventListener('click', () => {
+                        // License check bypassed
+
+            // Najpierw zapisujemy aktualne pola do aktywnego profilu
+            saveAllConfigToDisk();
+
+            const profile = savedProfiles[activeProfile];
+            if (!profile || !profile.accounts || profile.accounts.length === 0) {
+                alert('Wprowadź przynajmniej jednego bota!');
+                return;
+            }
+
+            const viewerEnabled = document.getElementById('viewer-global-toggle').checked;
+            ipcRenderer.send('viewer-toggle', viewerEnabled);
+
+            console.log('🚀 Uruchamiam boty z profilu:', activeProfile);
+            ipcRenderer.send('start-bots', { 
+                accounts: profile.accounts, 
+                serverConfig: profile.serverConfig, 
+                delay: profile.joinDelay, 
+                commandDelay: profile.commandDelay, 
+                webhookConfig: profile.webhookConfig 
+            });
+        });
+
+        document.getElementById('stop-all-btn').addEventListener('click', () => {
+            ipcRenderer.send('stop-all-bots');
+            botGrid.innerHTML = '';
+            botData.clear();
+            
+            guiListening = false;
+            lastGuiBot = null;
+            lastGuiSlots = [];
+        });
+
+        function addTerminalLine(source, text) {
+            const line = document.createElement('div');
+            line.className = 'terminal-line';
+            
+            const timestamp = new Date().toLocaleTimeString('pl-PL', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            
+            const sourceColor = source === 'ERROR' ? '#ff3333' : (source === 'SYSTEM' ? '#00ff88' : '#00fbff');
+            
+            line.innerHTML = `
+                <span class="terminal-prompt" style="color: ${sourceColor}">[${timestamp}] ${source}:</span>
+                <span class="terminal-command">${escapeHtml(text)}</span>
+            `;
+            
+            terminalOutput.appendChild(line);
+            terminalOutput.scrollTop = terminalOutput.scrollHeight;
+            
+            while (terminalOutput.children.length > 100) {
+                terminalOutput.removeChild(terminalOutput.firstChild);
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // === GUI OPENED IPC LISTENER ===
+        ipcRenderer.on('gui-opened', (event, data) => {
+            if (!guiListening) return;
+
+            const { bot, slots } = data;
+            
+            lastGuiBot = bot;
+            lastGuiSlots = slots;
+            guiListening = false;
+
+            addTerminalLine('SYSTEM', `🪟 GUI otwarte przez ${bot}`);
+            
+            slots.forEach(slot => {
+                const slotLine = document.createElement('div');
+                slotLine.className = 'terminal-line gui-slot-line';
+                slotLine.style.cursor = 'pointer';
+                slotLine.style.transition = 'background 0.2s';
+                
+                slotLine.addEventListener('mouseenter', () => {
+                    slotLine.style.background = 'rgba(255, 255, 255, 0.08)';
+                });
+                slotLine.addEventListener('mouseleave', () => {
+                    slotLine.style.background = '';
+                });
+
+                if (slot.name === 'EMPTY') {
+                    slotLine.classList.add('gui-slot-empty');
+                    slotLine.innerHTML = `<span class="gui-header">[${String(slot.index).padStart(2, '0')}]</span> EMPTY`;
+                } else {
+                    const countStr = slot.count > 1 ? ` x${slot.count}` : '';
+                    slotLine.innerHTML = `<span class="gui-header">[${String(slot.index).padStart(2, '0')}]</span> ${slot.name}${countStr}`;
+                }
+                
+                slotLine.addEventListener('click', () => {
+                    const termIn = document.getElementById('terminal-input');
+                    if (termIn) {
+                        termIn.value = `/kliknij ${slot.index}`;
+                        sendTerminalCommand();
+                    }
+                });
+
+                terminalOutput.appendChild(slotLine);
+            });
+
+            terminalOutput.scrollTop = terminalOutput.scrollHeight;
+            
+            showToast(`✅ GUI wyświetlone (${slots.length} slotów)`);
+        });
+
+        // BOT CARDS & IPC
+        ipcRenderer.on('bot-update', (event, data) => {
+            const { type, username } = data;
+
+            if (!botData.has(username)) {
+                createBotCard(username);
+                botData.set(username, {
+                    logs: [],
+                    status: 'IDLE',
+                    userScrolling: false
+                });
+            }
+
+            const bot = botData.get(username);
+            const card = document.getElementById(`bot-${username}`);
+            if (!card) return;
+
+            if (type === 'log') {
+                bot.logs.push({ message: data.message, isSystem: data.isSystem });
+                
+                const console = card.querySelector('.bot-console');
+                const wasAtBottom = console.scrollHeight - console.scrollTop <= console.clientHeight + 50;
+                
+                console.innerHTML = bot.logs.slice(-50).map(l => {
+                    const html = convert.toHtml(l.message);
+                    return l.isSystem ? `<span style="font-weight: bold;">${html}</span>` : html;
+                }).join('<br>');
+                
+                if (wasAtBottom || !bot.userScrolling) {
+                    console.scrollTop = console.scrollHeight;
+                }
+
+                if (currentModalBot === username) {
+                    updateModalConsole(username);
+                }
+            }
+
+            if (type === 'status') {
+                bot.status = data.status;
+                card.querySelector('.bot-status').textContent = data.status;
+                card.querySelector('.bot-status').className = `bot-status status-${data.status.toLowerCase()}`;
+                card.className = `bot-card status-${data.status.toLowerCase()}`;
+
+                if (currentModalBot === username) {
+                    document.getElementById('modal-status').textContent = data.status;
+                }
+            }
+
+            if (type === 'nearby-players') {
+                const playerList = card.querySelector('.player-list');
+                if (data.players.length > 0) {
+                    playerList.innerHTML = data.players.map(p => `👤 ${p.name} (${p.distance}m)`).join('<br>');
+                } else {
+                    playerList.innerHTML = '(Brak graczy w pobliżu)';
+                }
+            }
+
+            if (type === 'captcha-ai-request' || type === 'captcha-ai-response') {
+                const historyContainer = document.getElementById('ai-captcha-history');
+                if (historyContainer) {
+                    if (historyContainer.children.length === 1 && historyContainer.children[0].textContent.includes('Czekam')) {
+                        historyContainer.innerHTML = '';
+                    }
+
+                    const captchaId = `captcha-${username}-${data.timestamp || Date.now()}`;
+                    let item = document.getElementById(captchaId);
+
+                    if (type === 'captcha-ai-request') {
+                        item = document.createElement('div');
+                        item.id = captchaId;
+                        item.style.cssText = `
+                            display: flex; align-items: stretch; gap: 0;
+                            background: rgba(10,10,30,0.85);
+                            border: 1.5px solid rgba(120,140,255,0.25);
+                            border-radius: 12px; overflow: hidden;
+                            margin-bottom: 10px;
+                            box-shadow: 0 2px 16px rgba(0,0,0,0.4);
+                        `;
+
+                        const ts = new Date(data.timestamp || Date.now());
+                        const timeStr = ts.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+                        item.innerHTML = `
+                            <div style="flex-shrink:0; background:#0d0d22; padding:10px; display:flex; align-items:center; justify-content:center; border-right:1.5px solid rgba(120,140,255,0.18);">
+                                <img src="data:image/png;base64,${data.image}" style="height:120px; max-width:240px; object-fit:contain; image-rendering:pixelated; border-radius:5px;" />
+                            </div>
+                            <div style="flex:1; padding:12px 16px; display:flex; flex-direction:column; justify-content:space-between;">
+                                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                                    <span style="font-weight:700; color:#c8d0ff; font-size:14px;">🤖 ${username}</span>
+                                    <span style="color:rgba(180,180,200,0.5); font-size:10px;">${timeStr}</span>
+                                </div>
+                                <div style="color:rgba(180,190,255,0.6); font-size:11px; margin-bottom:4px;">Provider: <span style="color:#7ec8ff; font-weight:600;">${(data.provider||'').toUpperCase()}</span></div>
+                                <div style="font-size:11px; color:rgba(180,190,255,0.5);">Status: <span class="captcha-status" style="color:#ffb300; font-weight:700;">⏳ Rozpoznawanie...</span></div>
+                            </div>
+                            <div style="flex-shrink:0; display:flex; align-items:center; justify-content:center; padding:0 20px; min-width:90px; border-left:1.5px solid rgba(120,140,255,0.18); background:rgba(255,255,255,0.02);">
+                                <span class="captcha-result" style="font-size:38px; font-weight:900; color:#ffb300; font-family:monospace; letter-spacing:4px;">???</span>
+                            </div>
+                        `;
+                        historyContainer.insertBefore(item, historyContainer.firstChild);
+
+                        // RAM: keep max 5 items
+                        while (historyContainer.children.length > 5) {
+                            historyContainer.removeChild(historyContainer.lastChild);
+                        }
+                    } else if (type === 'captcha-ai-response') {
+                        const matchingItem = Array.from(historyContainer.children).find(child => child.id.startsWith(`captcha-${username}-`));
+                        if (matchingItem) {
+                            const statusEl = matchingItem.querySelector('.captcha-status');
+                            const resultEl = matchingItem.querySelector('.captcha-result');
+
+                            if (data.status === 'success') {
+                                if (statusEl) {
+                                    statusEl.textContent = '✅ Rozwiązano!';
+                                    statusEl.style.color = '#4caf50';
+                                }
+                                if (resultEl) {
+                                    resultEl.textContent = data.code || '?';
+                                    resultEl.style.color = '#4caf50';
+                                    resultEl.style.textShadow = '0 0 18px rgba(76,175,80,0.7)';
+                                }
+                                matchingItem.style.borderColor = 'rgba(76,175,80,0.45)';
+                                matchingItem.style.boxShadow = '0 2px 20px rgba(76,175,80,0.15)';
+                            } else {
+                                const shortErr = (data.errorMessage || 'Nieznany błąd').replace(/ECONNREFUSED.*/, 'Nie można połączyć (ECONNREFUSED)').substring(0, 60);
+                                if (statusEl) {
+                                    statusEl.innerHTML = `❌ Błąd:<br><small style="font-weight:400;color:#ff7070;">${shortErr}</small>`;
+                                    statusEl.style.color = '#f44336';
+                                }
+                                if (resultEl) {
+                                    resultEl.textContent = 'ERR';
+                                    resultEl.style.color = '#f44336';
+                                    resultEl.style.fontSize = '22px';
+                                    resultEl.style.textShadow = '0 0 14px rgba(244,67,54,0.7)';
+                                }
+                                matchingItem.style.borderColor = 'rgba(244,67,54,0.45)';
+                                matchingItem.style.boxShadow = '0 2px 20px rgba(244,67,54,0.15)';
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (type === 'captcha-manual-required') {
+                bot.requiresCaptcha = true;
+                bot.captchaImage = data.image;
+
+                // Update card UI on grid
+                card.style.borderColor = '#ff2a5f';
+                card.style.boxShadow = '0 0 35px rgba(255, 42, 95, 0.5)';
+                const statusEl = card.querySelector('.bot-status');
+                if (statusEl) {
+                    statusEl.textContent = '⚠️ CAPTCHA';
+                    statusEl.className = 'bot-status status-error';
+                }
+
+                // Update modal if currently viewing this bot
+                if (currentModalBot === username) {
+                    document.getElementById('modal-captcha-image').src = `data:image/png;base64,${data.image}`;
+                    document.getElementById('modal-captcha-section').style.display = 'block';
+                    document.getElementById('modal-captcha-input').focus();
+                }
+
+                showToast(`⚠️ Bot ${username} wymaga wpisania kodu captcha!`);
+            }
+
+            if (type === 'captcha-solved') {
+                bot.requiresCaptcha = false;
+                bot.captchaImage = '';
+
+                // Restore card UI on grid
+                card.style.borderColor = 'var(--border-accent)';
+                card.style.boxShadow = '0 0 20px var(--border-glow)';
+                const statusEl = card.querySelector('.bot-status');
+                if (statusEl) {
+                    statusEl.textContent = bot.status || 'IDLE';
+                    statusEl.className = 'bot-status status-idle';
+                }
+
+                // Hide modal section if open
+                if (currentModalBot === username) {
+                    document.getElementById('modal-captcha-section').style.display = 'none';
+                    document.getElementById('modal-captcha-input').value = '';
+                }
+            }
+
+            if (type === 'viewer-ready') {
+                bot.viewerPort = data.port;
+                
+                if (currentModalBot === username) {
+                    document.getElementById('modal-viewer-port').textContent = data.port;
+                    const openViewerBtn = document.getElementById('modal-open-viewer');
+                    openViewerBtn.disabled = false;
+                    openViewerBtn.textContent = '🎮 OTWÓRZ W PRZEGLĄDARCE';
+                    const iframe = document.getElementById('modal-viewer-iframe');
+                    iframe.style.display = 'block';
+                    iframe.src = `http://${window.location.hostname}:${data.port}`;
+                }
+                
+                showToast(`✓ Viewer gotowy dla ${username} (port ${data.port})`);
+            }
+        });
+
+        ipcRenderer.on('leader-update', (event, data) => {
+            const { leaderUsername } = data;
+            botData.forEach((bot, name) => {
+                bot.isLeader = (name === leaderUsername);
+                const card = document.getElementById(`bot-${name}`);
+                if (card) {
+                    const usernameEl = card.querySelector('.bot-username');
+                    if (bot.isLeader) {
+                        usernameEl.textContent = `👑 ${name}`;
+                        card.style.borderColor = '#ffb300';
+                        card.style.boxShadow = '0 0 30px rgba(255, 179, 0, 0.4)';
+                    } else {
+                        usernameEl.textContent = name;
+                        card.style.borderColor = 'var(--border-accent)';
+                        card.style.boxShadow = '0 0 20px var(--border-glow)';
+                    }
+                }
+            });
+            if (currentModalBot) {
+                const bot = botData.get(currentModalBot);
+                if (bot) {
+                    const titleEl = document.getElementById('modal-bot-name');
+                    titleEl.textContent = bot.isLeader ? `👑 ${currentModalBot} (LIDER)` : currentModalBot;
+                    const leaderBtn = document.getElementById('modal-set-leader');
+                    if (bot.isLeader) {
+                        leaderBtn.textContent = '👑 AKTYWNY LIDER';
+                        leaderBtn.disabled = true;
+                    } else {
+                        leaderBtn.textContent = '👑 USTAW JAKO LIDER';
+                        leaderBtn.disabled = false;
+                    }
+                }
+            }
+        });
+
+        function createBotCard(username) {
+            const card = document.createElement('div');
+            card.className = 'bot-card';
+            card.id = `bot-${username}`;
+            card.innerHTML = `
+                <div class="bot-header" style="cursor: pointer;">
+                    <div class="bot-username">${username}</div>
+                    <div class="bot-controls">
+                        <div class="bot-status status-idle">IDLE</div>
+                        <button class="bot-close-btn" onclick="event.stopPropagation(); closeBot('${username}')">✕</button>
+                    </div>
+                </div>
+                <div class="bot-console"></div>
+                <div class="nearby-players">
+                    <div class="nearby-players-title">👤 POBLISCY GRACZE (20m)</div>
+                    <div class="player-list">(Brak danych)</div>
+                </div>
+                <div class="chat-input-container">
+                    <input type="text" class="chat-input" placeholder="Wpisz wiadomość lub /komendę..." onkeypress="if(event.key==='Enter') sendChat('${username}', this.value, this)">
+                    <button class="chat-send-btn" onclick="sendChat('${username}', this.previousElementSibling.value, this.previousElementSibling)">WYŚLIJ</button>
+                </div>
+            `;
+
+            card.querySelector('.bot-header').addEventListener('click', () => {
+                openBotDetails(username);
+            });
+
+            botGrid.appendChild(card);
+            
+            const console = card.querySelector('.bot-console');
+            console.addEventListener('scroll', () => {
+                const bot = botData.get(username);
+                if (bot) {
+                    const isAtBottom = console.scrollHeight - console.scrollTop <= console.clientHeight + 50;
+                    bot.userScrolling = !isAtBottom;
+                }
+            });
+        }
+
+        function openBotDetails(username) {
+            currentModalBot = username;
+            const bot = botData.get(username);
+            
+            if (!bot) return;
+
+            const titleEl = document.getElementById('modal-bot-name');
+            titleEl.textContent = bot.isLeader ? `👑 ${username} (LIDER)` : username;
+            
+            document.getElementById('modal-status').textContent = bot.status || 'IDLE';
+            document.getElementById('modal-connections').textContent = '0';
+            document.getElementById('modal-messages').textContent = '0';
+            
+            const viewerPort = bot.viewerPort || '-';
+            document.getElementById('modal-viewer-port').textContent = viewerPort;
+            
+            const openViewerBtn = document.getElementById('modal-open-viewer');
+            const iframe = document.getElementById('modal-viewer-iframe');
+            
+            if (viewerPort === '-') {
+                openViewerBtn.disabled = true;
+                openViewerBtn.textContent = '⏳ OCZEKIWANIE NA VIEWER...';
+                iframe.style.display = 'none';
+                iframe.src = '';
+            } else {
+                openViewerBtn.disabled = false;
+                openViewerBtn.textContent = '🎮 OTWÓRZ W PRZEGLĄDARCE';
+                iframe.style.display = 'block';
+                iframe.src = `http://${window.location.hostname}:${viewerPort}`;
+            }
+
+            const leaderBtn = document.getElementById('modal-set-leader');
+            if (bot.isLeader) {
+                leaderBtn.textContent = '👑 AKTYWNY LIDER';
+                leaderBtn.disabled = true;
+            } else {
+                leaderBtn.textContent = '👑 USTAW JAKO LIDER';
+                leaderBtn.disabled = false;
+            }
+            
+            // Obsługa podglądu captcha w szczegółach bota
+            const captchaSection = document.getElementById('modal-captcha-section');
+            const captchaImage = document.getElementById('modal-captcha-image');
+            const captchaInput = document.getElementById('modal-captcha-input');
+            
+            if (bot.requiresCaptcha && bot.captchaImage) {
+                captchaImage.src = `data:image/png;base64,${bot.captchaImage}`;
+                captchaSection.style.display = 'block';
+                captchaInput.value = '';
+                setTimeout(() => captchaInput.focus(), 150);
+            } else {
+                captchaSection.style.display = 'none';
+            }
+
+            updateModalConsole(username);
+            document.getElementById('bot-modal').classList.add('active');
+        }
+
+        function closeModal() {
+            currentModalBot = null;
+            document.getElementById('modal-viewer-iframe').src = '';
+            document.getElementById('modal-viewer-iframe').style.display = 'none';
+            document.getElementById('modal-captcha-section').style.display = 'none';
+            document.getElementById('modal-captcha-input').value = '';
+            document.getElementById('bot-modal').classList.remove('active');
+        }
+
+        function submitManualCaptcha() {
+            if (!currentModalBot) return;
+            const input = document.getElementById('modal-captcha-input');
+            const code = input.value.trim();
+            if (!code) {
+                showToast('⚠️ Wpisz najpierw kod!');
+                return;
+            }
+            
+            ipcRenderer.send('bot-submit-manual-captcha', { username: currentModalBot, code: code });
+            showToast(`✓ Wysłano kod "${code}" do bota ${currentModalBot}`);
+            
+            // Clear values
+            input.value = '';
+            document.getElementById('modal-captcha-section').style.display = 'none';
+            
+            const bot = botData.get(currentModalBot);
+            if (bot) {
+                bot.requiresCaptcha = false;
+                bot.captchaImage = '';
+                
+                // Restore card UI border immediately
+                const card = document.getElementById(`bot-${currentModalBot}`);
+                if (card) {
+                    card.style.borderColor = 'var(--border-accent)';
+                    card.style.boxShadow = '0 0 20px var(--border-glow)';
+                    const statusEl = card.querySelector('.bot-status');
+                    if (statusEl) {
+                        statusEl.textContent = bot.status || 'IDLE';
+                        statusEl.className = 'bot-status status-idle';
+                    }
+                }
+            }
+        }
+
+        function setAsLeaderFromModal() {
+            if (!currentModalBot) return;
+            ipcRenderer.send('set-leader', currentModalBot);
+            showToast(`👑 Ustawiono ${currentModalBot} jako lidera!`);
+            
+            botData.forEach((bot, name) => {
+                bot.isLeader = (name === currentModalBot);
+            });
+            
+            openBotDetails(currentModalBot);
+        }
+
+        function setExternalLeader() {
+            const name = document.getElementById('external-leader-name').value.trim();
+            if (!name) {
+                showToast('⚠️ Wpisz nick lidera!');
+                return;
+            }
+            ipcRenderer.send('set-leader', name);
+            showToast(`👑 Ustawiono ${name} jako zewnętrznego lidera!`);
+            
+            // Clear leader flags for all local bots since leader is external
+            botData.forEach((bot) => {
+                bot.isLeader = false;
+            });
+        }
+
+        function updateModalConsole(username) {
+            if (currentModalBot !== username) return;
+            
+            const bot = botData.get(username);
+            if (!bot) return;
+
+            const modalConsole = document.getElementById('modal-console');
+            const wasAtBottom = modalConsole.scrollHeight - modalConsole.scrollTop <= modalConsole.clientHeight + 50;
+            
+            if (bot.logs.length === 0) {
+                modalConsole.innerHTML = '<span style="color: #b19cd9;">(Brak logów)</span>';
+                return;
+            }
+
+            modalConsole.innerHTML = bot.logs.map(l => {
+                const html = convert.toHtml(l.message);
+                return l.isSystem ? `<span style="font-weight: bold;">${html}</span>` : html;
+            }).join('<br>');
+            
+            if (wasAtBottom) {
+                modalConsole.scrollTop = modalConsole.scrollHeight;
+            }
+        }
+
+        function openViewerFromModal() {
+            if (!currentModalBot) return;
+            
+            const bot = botData.get(currentModalBot);
+            if (!bot || !bot.viewerPort) {
+                showToast('⚠️ Viewer nie jest jeszcze gotowy');
+                return;
+            }
+            
+            ipcRenderer.send('open-viewer', currentModalBot);
+            showToast('🎥 Otwieranie viewera...');
+        }
+
+        function copyViewerUrl() {
+            if (!currentModalBot) return;
+            
+            const bot = botData.get(currentModalBot);
+            if (!bot || !bot.viewerPort) {
+                showToast('⚠️ Viewer nie jest jeszcze gotowy');
+                return;
+            }
+            
+            const url = `http://${window.location.hostname}:${bot.viewerPort}`;
+            clipboard.writeText(url);
+            showToast('✓ URL skopiowany: ' + url);
+        }
+
+        function copyBotLogs() {
+            if (!currentModalBot) return;
+            
+            const bot = botData.get(currentModalBot);
+            if (!bot || bot.logs.length === 0) {
+                showToast('⚠️ Brak logów do skopiowania');
+                return;
+            }
+            
+            const plainLogs = bot.logs.map(log => {
+                return log.message.replace(/\x1b\[[0-9;]*m/g, '');
+            }).join('\n');
+            
+            clipboard.writeText(plainLogs);
+            showToast(`✓ Skopiowano ${bot.logs.length} linii logów!`);
+        }
+
+        // === GLOBAL TERMINAL ===
+        // selectedTerminalBot: null = send to ALL bots, 'username' = send to specific bot
+        let selectedTerminalBot = null;
+        let terminalCommandHistory = [];
+        let terminalHistoryIndex = -1;
+
+        function sendTerminalCommand() {
+            const input = document.getElementById('terminal-input');
+            const command = input.value.trim();
+            if (!command) return;
+
+            // Save to history
+            terminalCommandHistory.unshift(command);
+            if (terminalCommandHistory.length > 50) terminalCommandHistory.pop();
+            terminalHistoryIndex = -1;
+
+            // Display in terminal output
+            const output = document.getElementById('terminal-output');
+            const line = document.createElement('div');
+            line.className = 'terminal-line';
+            line.innerHTML = `<span class="terminal-prompt">${selectedTerminalBot ? selectedTerminalBot + '>' : 'ALL>'}</span> <span class="terminal-command">${command}</span>`;
+            output.appendChild(line);
+            output.scrollTop = output.scrollHeight;
+
+            // Send command via IPC
+            const target = selectedTerminalBot ? `bot:${selectedTerminalBot}` : 'all';
+
+            const cmdLower = command.trim().toLowerCase();
+            if (cmdLower === '/gui' || cmdLower.startsWith('/kliknij ')) {
+                guiListening = true;
+                if (cmdLower === '/gui') {
+                    addTerminalLine('SYSTEM', '👁️ Rozpoczęto nasłuchiwanie GUI...');
+                }
+            }
+            ipcRenderer.send('terminal-command', { command, target });
+
+            input.value = '';
+
+            const feedback = document.createElement('div');
+            feedback.className = 'terminal-line';
+            feedback.innerHTML = `<span style="color:#00f076;font-size:11px;">✓ Wysłano → ${target === 'all' ? 'wszystkie boty' : target.replace('bot:', '')}</span>`;
+            output.appendChild(feedback);
+            output.scrollTop = output.scrollHeight;
+        }
+
+        // Arrow key history navigation for terminal
+        document.addEventListener('DOMContentLoaded', () => {
+            const termIn = document.getElementById('terminal-input');
+            if (termIn) {
+                termIn.addEventListener('keydown', (e) => {
+                    if (e.key === 'ArrowUp') {
+                        if (terminalHistoryIndex < terminalCommandHistory.length - 1) {
+                            terminalHistoryIndex++;
+                            termIn.value = terminalCommandHistory[terminalHistoryIndex] || '';
+                        }
+                        e.preventDefault();
+                    } else if (e.key === 'ArrowDown') {
+                        if (terminalHistoryIndex > 0) {
+                            terminalHistoryIndex--;
+                            termIn.value = terminalCommandHistory[terminalHistoryIndex] || '';
+                        } else {
+                            terminalHistoryIndex = -1;
+                            termIn.value = '';
+                        }
+                        e.preventDefault();
+                    }
+                });
+            }
+        });
+
+        function sendModalChat() {
+            if (!currentModalBot) return;
+            
+            const input = document.getElementById('modal-chat-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            if (message.startsWith('/')) {
+                ipcRenderer.send('terminal-command', { 
+                    command: message,
+                    target: `bot:${currentModalBot}`
+                });
+                showToast(`📤 Komenda wysłana do ${currentModalBot}`);
+            } else {
+                ipcRenderer.send('send-chat', { 
+                    username: currentModalBot, 
+                    message: message 
+                });
+                showToast('📤 Wiadomość wysłana');
+            }
+            
+            input.value = '';
+        }
+
+        function closeBot(username) {
+            ipcRenderer.send('stop-bot', username);
+            const card = document.getElementById(`bot-${username}`);
+            if (card) card.remove();
+            botData.delete(username);
+            
+            if (lastGuiBot === username) {
+                lastGuiBot = null;
+                lastGuiSlots = [];
+                guiListening = false;
+            }
+        }
+
+        function sendChat(username, message, inputElement) {
+            if (!message.trim()) return;
+            
+            if (message.startsWith('/')) {
+                ipcRenderer.send('terminal-command', { 
+                    command: message,
+                    target: `bot:${username}`
+                });
+                showToast(`📤 Komenda wysłana do ${username}`);
+            } else {
+                ipcRenderer.send('send-chat', { username, message });
+            }
+            
+            inputElement.value = '';
+        }
+
+        // We replaced convert color theme to black and white
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        document.getElementById('bot-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'bot-modal') {
+                closeModal();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (currentModalBot) {
+                    closeModal();
+                }
+            }
+        });
+
+        function openGeneratorModal() {
+            document.getElementById('generator-modal').classList.add('active');
+        }
+
+        function closeGeneratorModal() {
+            document.getElementById('generator-modal').classList.remove('active');
+        }
+
+        function clearAllAccounts() {
+            if (!confirm('Czy na pewno chcesz usunąć wszystkie konta?')) return;
+            slotsContainer.innerHTML = '';
+            botSlotCount = 0;
+            saveAllConfigToDisk();
+            showToast('🗑️ Usunięto wszystkie konta!');
+        }
+
+        function generateBotsFromModal() {
+            const prefix = document.getElementById('gen-prefix').value.trim() || 'Bot';
+            const count = parseInt(document.getElementById('gen-count').value) || 10;
+            const password = document.getElementById('gen-password').value;
+            const appendMode = document.getElementById('gen-append')?.checked !== false; // default true/append
+
+            if (count < 1 || count > 1000) {
+                alert('Ilość botów musi być między 1 a 1000!');
+                return;
+            }
+
+            if (!appendMode) {
+                slotsContainer.innerHTML = '';
+                botSlotCount = 0;
+            }
+
+            const startIdx = appendMode ? botSlotCount : 0;
+
+            for (let i = 1; i <= count; i++) {
+                botSlotCount++;
+                const slot = createBotSlot(botSlotCount);
+                slotsContainer.appendChild(slot);
+                
+                document.getElementById(`bot${botSlotCount}-nick`).value = `${prefix}${startIdx + i}`;
+                document.getElementById(`bot${botSlotCount}-password`).value = password;
+            }
+
+            closeGeneratorModal();
+            saveAllConfigToDisk();
+            showToast(`🎲 Wygenerowano ${count} botów!`);
+        }
+
+        document.getElementById('generator-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'generator-modal') {
+                closeGeneratorModal();
+            }
+        });
+
+        function saveAllConfigToDisk() {
+            const accounts = [];
+            for (let i = 1; i <= botSlotCount; i++) {
+                const nickInput = document.getElementById(`bot${i}-nick`);
+                const passInput = document.getElementById(`bot${i}-password`);
+                
+                if (nickInput && nickInput.value.trim()) {
+                    accounts.push({ 
+                        username: nickInput.value.trim(), 
+                        password: passInput ? passInput.value.trim() : '' 
+                    });
+                }
+            }
+
+            const itemSlotInput = document.getElementById('mode-item-slot').value.trim();
+            const guiSlotInput = document.getElementById('mode-gui-slot').value.trim();
+            const captchaBlocksStr = document.getElementById('captcha-blocks').value;
+            const captchaBlockTypes = captchaBlocksStr.split(',').map(b => b.trim()).filter(b => b.length > 0);
+
+            const serverConfig = {
+                host: document.getElementById('server-host').value,
+                port: parseInt(document.getElementById('server-port').value),
+                version: document.getElementById('server-version').value,
+                
+                authMode: document.getElementById('auth-mode').value,
+                registerCommand: document.getElementById('register-command').value,
+                loginCommand: document.getElementById('login-command').value,
+                
+                autoRejoin: document.getElementById('auto-rejoin-toggle').checked,
+                autoRejoinDelay: parseInt(document.getElementById('auto-rejoin-delay').value) || 10,
+                requiresTxt: document.getElementById('requires-txt-toggle').checked,
+                
+                captcha: {
+                    enabled: document.getElementById('captcha-enabled').checked,
+                    blockTypes: captchaBlockTypes,
+                    aiProvider: document.getElementById('captcha-ai-provider').value,
+                    geminiApiKey: document.getElementById('captcha-gemini-key').value.trim(),
+                    openaiApiKey: document.getElementById('captcha-openai-key').value.trim(),
+                    ollamaUrl: document.getElementById('captcha-ollama-url').value.trim(),
+                    ollamaModel: document.getElementById('captcha-ollama-model').value.trim(),
+                    codeLength: parseInt(document.getElementById('captcha-code-length').value) || 3,
+                    jumpsBeforeScan: !isNaN(parseInt(document.getElementById('captcha-jumps').value)) ? parseInt(document.getElementById('captcha-jumps').value) : 3,
+                    scanDelayMs: 2500,
+                    scanRange: 35,
+                    minBlocks: 1
+                },
+                
+                modeSelector: {
+                    enabled: document.getElementById('mode-selector-enabled').checked,
+                    itemSlot: itemSlotInput !== '' ? itemSlotInput : null,
+                    clickButton: document.querySelector('input[name="click-button"]:checked').value,
+                    guiSlot: guiSlotInput !== '' ? guiSlotInput : null,
+                    
+                    walkBlocksEnabled: document.getElementById('walk-blocks-enabled').checked,
+                    walkForwardBlocks: parseInt(document.getElementById('walk-forward-blocks').value) || 0,
+                    walkBackBlocks: parseInt(document.getElementById('walk-back-blocks').value) || 0,
+                    walkLeftBlocks: parseInt(document.getElementById('walk-left-blocks').value) || 0,
+                    walkRightBlocks: parseInt(document.getElementById('walk-right-blocks').value) || 0,
+                    
+                    mimicNpc: document.getElementById('mimic-npc').checked,
+                    mimicGui: document.getElementById('mimic-gui').checked,
+                    mimicUse: document.getElementById('mimic-use').checked,
+                    mimicDrop: document.getElementById('mimic-drop').checked
+                },
+                useProxy: document.getElementById('proxy-enabled').checked,
+                proxies: document.getElementById('proxy-list').value.split('\n').map(p => p.trim()).filter(p => p.length > 0)
+            };
+            
+            const delay = parseInt(document.getElementById('join-delay').value) || 5;
+            const commandDelay = parseInt(document.getElementById('command-delay').value) || 10;
+            const webhookConfig = {
+                enabled: document.getElementById('webhook-enabled').checked,
+                url: document.getElementById('webhook-url').value.trim(),
+                mode: document.getElementById('webhook-mode').value
+            };
+
+            // Zapis do aktywnego profilu
+            savedProfiles[activeProfile] = {
+                accounts: accounts,
+                serverConfig: serverConfig,
+                joinDelay: delay,
+                commandDelay: commandDelay,
+                webhookConfig: webhookConfig
+            };
+
+            ipcRenderer.send('save-config-only', { 
+                profiles: savedProfiles,
+                activeProfile: activeProfile
+            });
+
+            ipcRenderer.send('update-command-delay', commandDelay);
+            ipcRenderer.send('update-join-delay', delay);
+        }
+
+        // Auto-save on any change
+        document.addEventListener('input', (e) => {
+            if (e.target.id && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) {
+                saveAllConfigToDisk();
+            }
+        });
+        document.addEventListener('change', (e) => {
+            if (e.target.id && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) {
+                saveAllConfigToDisk();
+            }
+        });
+
+        document.getElementById('viewer-global-toggle').addEventListener('change', (e) => {
+            const enabled = e.target.checked;
+            ipcRenderer.send('viewer-toggle', enabled);
+            
+            if (enabled) {
+                showToast('🟢 Viewer GLOBALNIE WŁĄCZONY');
+            } else {
+                showToast('🔴 Viewer GLOBALNIE WYŁĄCZONY');
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('viewer-global-toggle').checked = true;
+            ipcRenderer.send('viewer-toggle', true);
+        });
+    </script>
+    <!-- Ukryte pola kompatybilności konfiguracji (zapobiegają crashom JS) -->
+    <div style="display: none;">
+        <select id="captcha-ai-provider"><option value="tesseract">tesseract</option></select>
+        <input type="password" id="captcha-gemini-key" value="">
+        <input type="password" id="captcha-openai-key" value="">
+        <input type="text" id="captcha-ollama-url" value="http://localhost:11434">
+        <input type="text" id="captcha-ollama-model" value="llava">
+    </div>
+</body>
+</html>

@@ -1,0 +1,209 @@
+Created At: 2026-07-13T21:19:48Z
+Completed At: 2026-07-13T21:19:48Z
+File Path: `file:///c:/Users/szczur/Desktop/Cheaty%20SRC/Boty%20AnA/src/index.html`
+Total Lines: 3137
+Total Bytes: 131974
+Showing lines 1300 to 1500
+The following code has been modified to include a line number before every line, in the format: <line_number>: <original_line>. Please note that any changes targeting the original code should remove the line number, colon, and leading space.
+            z-index: 10000;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+
+
+</head>
+<body>
+    
+    <div class="license-modal" id="license-modal">
+        <div class="license-box">
+            <div class="license-header">
+                <div class="license-icon">🔒</div>
+                <div class="license-title">WERYFIKACJA LICENCJI</div>
+                <div class="license-subtitle">License Protected Edition</div>
+            </div>
+
+            <div class="license-info-box">
+                <p><strong>ℹ️ Wymagana ważna licencja do uruchomienia programu</strong></p>
+                <p>• Klucz zostanie zapisany lokalnie</p>
+                <p>• Automatyczna weryfikacja co 5 minut</p>
+            </div>
+
+            <div class="license-input-group">
+                <label class="license-label">🔑 Klucz Licencyjny</label>
+                <input 
+                    type="text" 
+                    class="license-input" 
+                    id="license-key-input" 
+                    placeholder="XXXX-XXXX-XXXX-XXXX"
+                    maxlength="100"
+                    onkeypress="if(event.key==='Enter') verifyLicense()">
+            </div>
+
+            <button class="license-verify-btn" id="license-verify-btn" onclick="verifyLicense()">
+                ✓ ZWERYFIKUJ LICENCJĘ
+            </button>
+
+            <div class="license-status" id="license-status"></div>
+
+            <div class="license-footer">
+                <div class="license-contact">
+                    <p><strong>🚫 Nie masz licencji?</strong></p>
+                    <p>Skontaktuj się z administratorem:</p>
+                    <a href="#" class="license-discord" onclick="return false;">
+                        💬 Discord: Bociki / pato_lovee
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BLOCKED OVERLAY -->
+    <div class="blocked-overlay" id="blocked-overlay"></div>
+
+    <div class="container">
+        <div class="sidebar">
+            <div class="tabs-nav">
+                <button class="tab-button active" data-tab="connection">🌐 Połączenie</button>
+                <button class="tab-button" data-tab="automation">⚙️ Automat</button>
+                <button class="tab-button" data-tab="mimic">👥 PODĄŻANIE</button>
+                <button class="tab-button" data-tab="accounts">🤖 Konta</button>
+                <button class="tab-button" data-tab="terminal">💻 Konsola</button>
+                <button class="tab-button" data-tab="webhook">📢 Discord</button>
+            </div>
+            
+            <div class="tabs-content">
+                <!-- TAB: CONNECTION -->
+                <div class="tab-panel active" id="tab-connection">
+                    <h2>🌐 POŁĄCZENIE</h2>
+                    
+                    <div class="config-section">
+                        <h3>🌐 SERWER</h3>
+                        <label>Host</label>
+                        <input type="text" id="server-host" value="szefy.pl" placeholder="np. szefy.pl">
+                        
+                        <label>Port</label>
+                        <input type="number" id="server-port" value="25565">
+                        
+                        <label>Wersja</label>
+                        <input type="text" id="server-version" value="1.21.1">
+
+                        <div class="toggle-container">
+                            <span class="toggle-label">⚡️ SERWER WYMAGA TXT</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="requires-txt-toggle" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="config-section">
+                        <h3>🌐 SYSTEM PROXY</h3>
+                        
+                        <div class="toggle-container">
+                            <span class="toggle-label">Włącz Proxy</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="proxy-enabled">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="advanced-option">
+                            <label>Lista serwerów proxy (SOCKS5/SOCKS4, jedno na linię)</label>
+                            <p class="hint-text">
+                                Wpisz w formacie: <code>host:port</code> lub <code>host:port:user:pass</code><br>
+                                Każdy bot użyje kolejnego proxy z listy (round-robin).
+                            </p>
+                            <textarea id="proxy-list" placeholder="np. 127.0.0.1:1080&#10;192.168.1.1:1080:login:haslo" style="width: 100%; height: 120px; font-family: monospace; background: var(--bg-input); border: 1px solid rgba(255,255,255,0.1); color: var(--text-primary); border-radius: 8px; padding: 10px; resize: vertical;"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: AUTOMATION -->
+                <div class="tab-panel" id="tab-automation">
+                    <h2>⚙️ AUTOMATYZACJA</h2>
+                    
+                    <div class="config-section">
+                        <h3>⚙️ PODSTAWOWE USTAWIENIA</h3>
+                        <label>Opóźnienie wejścia (sekundy)</label>
+                        <p class="hint-text">
+                            ⏱️ Co ile sekund kolejny bot ma wchodzić na serwer
+                        </p>
+                        <input type="number" id="join-delay" value="5" min="1" max="60">
+
+                        <label>Opóźnienie komend (sekundy)</label>
+                        <p class="hint-text">
+                            ⏱️ Odstęp czasowy między botami przy wysyłaniu komendy do wszystkich
+                        </p>
+                        <input type="number" id="command-delay" value="10" min="0" max="300">
+
+                        <label>Tryb autoryzacji</label>
+                        <select id="auth-mode" style="width: 100%; padding: 12px; background: var(--bg-input); border: 1px solid rgba(255,255,255,0.1); color: var(--text-primary); border-radius: 8px; font-family: 'Outfit', sans-serif; font-size: 13px; margin-bottom: 12px;">
+                            <option value="smart" selected>Wykryj z czatu (smart)</option>
+                            <option value="register">Zawsze Rejestracja (/register)</option>
+                            <option value="login">Zawsze Logowanie (/login)</option>
+                        </select>
+
+                        <label>Komenda rejestracji</label>
+                        <p class="hint-text">
+                            Dostępne tagi: <code>{password}</code>, <code>{code}</code> (lub <code>{kod}</code>)<br>
+                            Przykład: <code>/register {password} {password} {code}</code>
+                        </p>
+                        <input type="text" id="register-command" value="/register {password} {password} {code}" placeholder="np. /register {password} {password} {code}" style="margin-bottom: 12px;">
+
+                        <label>Komenda logowania</label>
+                        <p class="hint-text">
+                            ℹ️ Użyj <code>{password}</code> w miejscu hasła.<br>
+                            Przykład: <code>/login {password}</code>
+                        </p>
+                        <input type="text" id="login-command" value="/login {password}" placeholder="np. /login {password}">
+                        
+                        <div class="toggle-container">
+                            <span class="toggle-label">Auto-Rejoin po wywaleniu</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="auto-rejoin-toggle" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="advanced-option" style="margin-top: 10px;">
+                            <label>Opóźnienie Auto-Rejoin (sekundy)</label>
+                            <input type="number" id="auto-rejoin-delay" min="1" max="3600" value="10">
+                        </div>
+                    </div>
+
+                    <div class="config-section">
+                        <h3>🧱 OMINIĘCIE CAPTCHA (BLOKI)</h3>
+                        
+                        <div class="toggle-container">
+                            <span class="toggle-label">Włącz automatyczny dekoder bloków</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="captcha-enabled" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="advanced-option" style="margin-top: 12px;">
+The above content does NOT show the entire file contents. If you need to view any lines of the file which were not shown to complete your task, call this tool again to view those lines.

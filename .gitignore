@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dist4/
+resources/
+locales/
+*.exe
+*.asar
+*.pak
+*.dll
+*.dat
+*.bin
